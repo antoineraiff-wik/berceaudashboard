@@ -178,8 +178,9 @@ button[hidden]{display:none}
 table.tt tr.now{background:rgba(79,209,197,.14)}
 code{background:var(--panel2);padding:0 4px;border-radius:4px}
 .rtag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;margin:1px 2px;white-space:nowrap}
-.rtog{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;margin:2px 3px 2px 0;border:2px solid var(--line);cursor:pointer;opacity:.75;user-select:none}
-.rtog:hover,.rtog.on{opacity:1}
+.rtog{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;margin:2px 3px 2px 0;border:2px solid var(--line);color:var(--muted);background:transparent;cursor:pointer;opacity:.5;user-select:none}
+.rtog:hover{opacity:1;border-color:var(--c,var(--acc))}
+.rtog.on{opacity:1}
 .rleg{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer;opacity:.9;border:2px solid transparent}.rleg.on{border-color:var(--txt)}
 table.rmat td.rcell{cursor:pointer;min-width:120px}table.rmat td.rcell:hover{background:rgba(124,140,255,.08)}table.rmat td.rcell.sel{outline:2px solid var(--acc);outline-offset:-2px;background:rgba(124,140,255,.12)}table.rmat td.rcell.dim{opacity:.18}
 table.rmat .rname{white-space:nowrap}.rnote{font-style:normal;font-size:11px;color:var(--muted);margin-left:4px}
@@ -191,6 +192,21 @@ table.ftbl td{vertical-align:top}table.ftbl th:nth-child(1),table.ftbl td:nth-ch
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .navbtn .badge{margin-left:5px}
 #teampage .anno{align-items:baseline}
+.fbbox{border-top:1px dashed var(--line);padding-top:8px;margin-top:6px}
+.fbstars{display:inline-flex;gap:1px}
+.fbstar{background:transparent;border:0;font-size:24px;line-height:1;padding:0 2px;color:var(--line);cursor:pointer}
+.fbstar.on,.fbstar:hover{color:#e0b020}
+.fbstar:hover{border:0}
+.fbv{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;border:2px solid var(--line);color:var(--muted);cursor:pointer;user-select:none;opacity:.7;margin-right:4px}
+.fbv:hover{opacity:1;border-color:var(--c)}
+.fbv.on{opacity:1;background:var(--c);border-color:var(--c);color:var(--k,#fff)}
+.fbrow{padding:6px 0;border-bottom:1px dashed var(--line)}
+.fbtxt,.jtxt{white-space:pre-wrap;margin-top:3px;overflow-wrap:anywhere}
+.lyprev{color:var(--muted);font-size:12px}
+.fbmini{display:inline-block;padding:0 7px;border-radius:99px;font-size:11px;font-weight:700;margin-left:4px}
+.fbsum{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px}
+textarea.lyr{font-size:15px;line-height:1.65;min-height:55vh}
+.secnote{padding:6px 10px;margin:4px 0;border-left:4px solid var(--line);background:var(--panel2);border-radius:6px}
 hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:10px}
 @media print{
@@ -675,14 +691,15 @@ var TEMPLATES={
 };
 var STATUSES=['Idée','Brouillon','À revoir','Validé'];
 var JTAGS=['Idée','Décision','Problème','Enregistrement','Mix','À refaire','Écoute'];
-var TABS=[['overview','Vue d’ensemble'],['versions','Versions & prises'],['mixer','Mixeur'],['structure','Structure'],['midi','MIDI & Reaper'],['journal','Journal']];
+var TABS=[['overview','Vue d’ensemble'],['versions','Versions & prises'],['mixer','Mixeur'],['structure','Structure'],['lyrics','Lyrics'],['midi','MIDI & Reaper'],['journal','Journal']];
 
 /* ============================== ENREGISTREMENT : tableau d’avancement (instruments × morceaux) ============================== */
 var REC_COLS=[['drum','Drum','Batterie','#e0645c'],['bass','Bass','Basse','#d9a21b'],['keys','Keys','Claviers','#a77be0'],['gtr','Guitar','Guitares','#4aa3d8'],
               ['lead','Lead Voc','Chant lead','#3aa76d'],['bv','Back Voc','Chœurs / backing','#2fb5a3'],['midi','MIDI','MIDI','#c27ba0']];
 /* étiquettes (plusieurs possibles par case) — mêmes noms et mêmes couleurs que le tableau d’origine */
-var RTAGS=[['NA','NA','#e8eaed','#3c4043'],['À rec','À rec','#a50e0e','#ffffff'],['Rec à réécouter','Rec à réécouter','#c8e6c9','#1e4620'],
-           ['À refaire','À refaire','#f8c8b0','#7a3300'],['Validé','Validé','#0b6b3a','#ffffff']];
+/* [nom, libellé, fond, texte, couleur pleine (pastilles, bordures)] : plein = à traiter ou décidé ; teinte translucide = neutre ou en cours */
+var RTAGS=[['NA','NA','rgba(138,144,168,.20)','#8a90a8','#8a90a8'],['À rec','À rec','#d1495b','#ffffff','#d1495b'],['Rec à réécouter','Rec à réécouter','rgba(91,110,225,.20)','#6a7ae6','#5b6ee1'],
+           ['À refaire','À refaire','#d9a21b','#2b1d00','#d9a21b'],['Validé','Validé','#3aa76d','#ffffff','#3aa76d']];
 var RTAG_CODE={N:'NA',A:'À rec',R:'Rec à réécouter',F:'À refaire',V:'Validé'};
 /* état initial : le tableau fourni (une ligne par morceau : Drum, Bass, Keys, Guitar, Lead Voc, Back Voc, MIDI) ; N=NA A=À rec R=Rec à réécouter F=À refaire V=Validé */
 var REC_SEED={};
@@ -715,10 +732,10 @@ function mkSection(type,name,bars){
   return {id:uid(),type:type,name:name,bars:bars,energy:ENERGY_DEF[type]||3,status:'Idée',notes:'',
     tempo:null,tempoEnd:null,sig:'',tonic:null,mode:'',target:null,hits:[]};
 }
-function newAV(){ return {ref:'',vers:{},annos:{},roles:{},fileRole:{},rec:{}}; }
+function newAV(){ return {ref:'',vers:{},annos:{},roles:{},fileRole:{},rec:{},fb:{}}; }
 function newTrackData(title){
   return {version:4,meta:{title:title||'Morceau',tonic:0,mode:'aeolian',tempo:100,sig:'4/4',genre:'',mood:'',usage:'Album'},
-    sections:[],journal:[],done:{},tab:'overview',exp:{hits:true,offset:0},av:newAV()};
+    sections:[],journal:[],done:{},tab:'overview',exp:{hits:true,offset:0},av:newAV(),lyrics:{text:'',h:[]}};
 }
 function applyTemplate(St,name){
   St.sections=TEMPLATES[name].map(function(t){ return mkSection(t[0],t[1],t[2]); });
@@ -742,6 +759,9 @@ function migrate(o){
   var OLDMAP={'À enregistrer':'À rec','Enregistré':'Rec à réécouter','À refaire':'À refaire','Validé':'Validé'};
   Object.keys(o.av.roles).forEach(function(rk){ var m=o.av.roles[rk]; if(!m||o.av.rec[rk]||rk==='other') return; var tg=OLDMAP[m.status]; if(tg||m.note) o.av.rec[rk]={s:tg?[tg]:[],n:m.note||''}; });
   Object.keys(o.av.rec).forEach(function(rk){ var r=o.av.rec[rk]; if(!r||!Array.isArray(r.s)){ delete o.av.rec[rk]; return; } r.s=r.s.filter(function(t){return !!rtag(t);}); if(typeof r.n!=='string') r.n=''; });
+  if(!o.av.fb||typeof o.av.fb!=='object'||Array.isArray(o.av.fb)) o.av.fb={};
+  Object.keys(o.av.fb).forEach(function(vkk){ var g=o.av.fb[vkk]; if(!g||typeof g!=='object'||Array.isArray(g)){ delete o.av.fb[vkk]; return; } Object.keys(g).forEach(function(u){ var x=g[u]; if(!x||typeof x!=='object') delete g[u]; else { x.r=clamp(x.r|0,0,5); x.v=vInfo(x.v)?x.v:''; x.c=String(x.c||''); x.ts=+x.ts||0; } }); if(!Object.keys(g).length) delete o.av.fb[vkk]; });
+  if(!o.lyrics||typeof o.lyrics!=='object'||Array.isArray(o.lyrics)) o.lyrics={text:'',h:[]}; if(typeof o.lyrics.text!=='string') o.lyrics.text=''; if(!Array.isArray(o.lyrics.h)) o.lyrics.h=[];
   if(typeof o.av.ref!=='string') o.av.ref='';
   o.sections.forEach(function(s){
     var dd=mkSection(s.type||'Autre',s.name||'',s.bars||8);
@@ -829,6 +849,7 @@ function normW(w){
     if(!p.status||!TSTATUS.some(function(s){return s[0]===p.status;})) p.status=TSTATUS[0][0];
     if(p.parkId==null) p.parkId=''; if(p.zoneId==null) p.zoneId=''; if(!p.mod) p.mod=Date.now();
     if(!p.sync||typeof p.sync!=='object') p.sync={base:null,auto:false,force:false,seq:0};
+    if(!Array.isArray(p.aliases)) p.aliases=DEFAULT_ALIASES[p.code]?DEFAULT_ALIASES[p.code].slice():[];
   });
   if(!w.parks.some(function(p){return p.id===w.activePark;})) w.activePark=w.parks[0]?w.parks[0].id:'';
   var pk=w.parks[0];
@@ -1047,6 +1068,7 @@ function parseName(path,p,force){
   function clean(s){
     var n=' '+normKey(s)+' ';
     if(tk) n=n.split(' '+tk+' ').join(' ');
+    aliasesOf(p).forEach(function(a){ var ak=normKey(a); if(ak) n=n.split(' '+ak+' ').join(' '); });
     n=n.replace(codeRx,' ').replace(/ (?:partie|part) [abc](?= )/g,' ');
     return n;
   }
@@ -1258,6 +1280,7 @@ async function handleDropFiles(files){
     for(var j=0;j<jsons.length;j++){
       var txt=await jsons[j].text(), o=JSON.parse(txt);
       if(o&&o.kind==='compo-reaper-state'){ if(inP){ applyReaperState(o); } else notes.push('Ouvre d’abord le morceau concerné pour y appliquer cet état Reaper.'); }
+      else if(o&&o.kind==='berceau-journal'){ importWorkspaceFlow(txt); }
       else if(o&&o.kind==='compo-workspace'){ if(confirm('Remplacer tout l’espace de travail (plan, morceaux, classements) par « '+jsons[j].name+' » ?'+(TEAM.on?'\n\nL’espace partagé sera mis à jour pour toute l’équipe.':''))){ stopAll(); mixDestroy(); var _pw=W; W=importWS(txt); teamAfterReplace(_pw); S=newTrackData('x'); UI.msg='Espace de travail importé : '+W.projects.length+' morceaux.'; } }
       else if(o&&o.meta&&Array.isArray(o.sections)){
         if(inP){ if(confirm('Remplacer le contenu du morceau ouvert par « '+jsons[j].name+' » ?')){ stopAll(); var p0=curProj(); setS(migrate(o)); S.meta.title=p0.title; } }
@@ -1321,7 +1344,7 @@ async function mixLoad(pid,key){
       try{ await waitMeta(el); }catch(e){ URL.revokeObjectURL(url); throw e; }
       var src=a.createMediaElementSource(el), an=a.createAnalyser(), g=a.createGain();
       an.fftSize=1024; src.connect(an); src.connect(g); g.connect(MX.out);
-      strips.push({id:it.f.id,path:it.f.path,size:it.f.size||0,role:it.role,name:it.f.name,mute:(it.role==='mix'),solo:false,vol:1,el:el,url:url,src:src,an:an,g:g,
+      strips.push({id:it.f.id,path:it.f.path,size:it.f.size||0,role:it.role,name:it.f.name,mute:(it.role==='mix'&&items.length>1),solo:false,vol:1,el:el,url:url,src:src,an:an,g:g,
         dur:isFinite(el.duration)?el.duration:0,peak:0,clip:false,buf:new Float32Array(an.fftSize),on:true});
     }catch(e){ errs.push(it.f.name+' ('+(e&&e.message||e)+')'); }
   }
@@ -1413,7 +1436,7 @@ function refreshMixTransport(){
 function refreshMix(){
   var el=document.querySelector('#mixcard'), p=curProj(); if(!el||!p) return;
   el.innerHTML=mixCardInner(p);
-  paintStrips(); refreshMixTransport(); mixTick();
+  paintStrips(); refreshMixTransport(); mixTick(); refreshFb();
 }
 function mixerHTML(p){ return '<div class="card" id="mixcard">'+mixCardInner(p)+'</div>'; }
 function mixCardInner(p){
@@ -1423,7 +1446,7 @@ function mixCardInner(p){
   var cur=sets.filter(function(s){return s.key===MX.key;})[0]||sets[0];
   h+='<div class="row" style="margin:6px 0"><div class="fld"><label>Version</label><select data-a="mixset" aria-label="Version à mixer">'+sets.map(function(s){
     var n=stemRoles(s).length; return opt(s.key,setLabel(p,s)+' · '+n+' stem'+(n>1?'s':'')+(s.mix?' + mix':''),s.key===cur.key); }).join('')+'</select></div>'
-    +'<span class="tag" style="background:'+tcolor(VSTATUS,vget(p,cur.key).status)+';color:#fff">'+esc(vget(p,cur.key).status)+'</span>'
+    +'<span class="tag" style="background:'+tcolor(VSTATUS,vget(p,cur.key).status)+';color:#fff">'+esc(vget(p,cur.key).status)+'</span> '+fbBadgeHTML(p,cur.key)
     +(MX.loading?'<span class="muted small">Chargement des pistes… '+MX.prog.i+'/'+MX.prog.n+' (avec Drive en streaming, le premier chargement télécharge les fichiers)</span>':'')+'</div>';
   if(MX.err) h+='<div class="small warn" style="margin-bottom:6px">'+esc(MX.err)+'</div>';
   if(!MX.strips.length&&!MX.loading) return h+'<div class="muted">Impossible de charger les pistes de cette version.</div>';
@@ -1495,7 +1518,7 @@ function trackTableHTML(){
      +'<td><span class="tag" style="background:'+PARTS[p.part].c+';color:#fff">'+esc(p.code)+'</span></td>'
      +'<td><span class="lnk" data-a="openproj" data-v="'+p.id+'">'+esc(p.title)+'</span></td>'
      +'<td><select data-wbind="projects.'+ix+'.status" data-re="1" aria-label="Statut" title="'+esc(lastEditTxt(rk('p',p.id,'st')))+'" style="border-left:5px solid '+tcolor(TSTATUS,p.status)+'">'+TSTATUS.map(function(s){return opt(s[0],s[0],s[0]===p.status);}).join('')+'</select></td>'
-     +'<td>'+(rs?esc(setLabel(p,rs))+' '+statusTag(VSTATUS,vget(p,rs.key).status)+' '+stars(vget(p,rs.key).rate):'<span class="muted">—</span>')+'</td>'
+     +'<td>'+(rs?esc(setLabel(p,rs))+' '+statusTag(VSTATUS,vget(p,rs.key).status)+' '+fbBadgeHTML(p,rs.key):'<span class="muted">—</span>')+'</td>'
      +'<td>'+sets.length+(nv?' <span class="small ok">('+nv+' validée'+(nv>1?'s':'')+')</span>':'')+'</td>'
      +'<td>'+stemDots(rs||bestStemSet(p))+'</td>'+'<td>'+recDots(p)+'</td>'
      +'<td>'+(pr.length?'<b class="bad">'+pr.length+'</b>':'<span class="muted">0</span>')+'</td>'
@@ -1585,7 +1608,7 @@ function ovAudioHTML(){
     return h+'<div class="muted small">'+(sets.length?'Aucune version avec un mix général : ouvre l’onglet « Versions & prises ».':'Aucun fichier audio reconnu pour ce morceau (son nom ou son dossier doit contenir '+esc(p.code)+' ou « '+esc(p.title)+' »).')+'</div>';
   }
   var m=vget(p,rs.key), on=rs.mix&&AUD.cur===rs.mix.id&&A()&&!A().paused, d=rs.mix?fileDur(rs.mix):null;
-  h+='<div class="row"><button class="primary" data-a="audtrack" data-v="'+p.id+'"'+(rs.mix?'':' disabled')+'>'+(on?IC.pause:IC.play)+'</button><b>'+esc(setLabel(p,rs))+'</b>'+statusTag(VSTATUS,m.status)+' '+stars(m.rate)
+  h+='<div class="row"><button class="primary" data-a="audtrack" data-v="'+p.id+'"'+(rs.mix?'':' disabled')+'>'+(on?IC.pause:IC.play)+'</button><b>'+esc(setLabel(p,rs))+'</b>'+statusTag(VSTATUS,m.status)+' '+fbBadgeHTML(p,rs.key)
     +'<span class="small muted">'+esc(fmtDate(rs.mtime))+(d?' · '+fmtAud(d):'')+'</span><button class="sm" data-a="tab" data-v="versions">Toutes les versions</button><button class="sm" data-a="tab" data-v="mixer">Mixeur</button></div>';
   h+='<div class="row" style="margin-top:8px">'+stemDots(rs)+'<span class="small muted">'+stemRoles(rs).length+'/'+ROLES.length+' stems'+(rs.mix?' + mix':' (pas de mix général)')+'</span></div>';
   return h;
@@ -1598,6 +1621,7 @@ function ovWarnHTML(){
     items.push('<div class="anno"><button class="sm" data-a="annoplay" data-k="'+esc(x.set.key)+'" data-t="'+x.a.t+'">⏵ '+fmtAud(x.a.t)+'</button><span class="tag" style="background:'+ty[2]+';color:#fff">'+esc(ty[1])+'</span><span class="atxt">'+esc(x.a.text||'(sans texte)')+' <span class="muted small">— '+esc(setLabel(p,x.set))+annoByTxt(x.a)+'</span></span></div>');
   });
   REC_COLS.forEach(function(c){ var r=recGet(p,c[0]); if(r.s.indexOf('À refaire')>=0) items.push('<div class="small warn">'+esc(c[2])+' : à refaire'+(r.n?' — '+esc(r.n):'')+'.</div>'); else if(r.s.indexOf('À rec')>=0) items.push('<div class="small muted">'+esc(c[2])+' : à enregistrer.</div>'); });
+  if(rs) fbList(p,rs.key).forEach(function(x){ if(x.v==='ko'||x.v==='res'){ var vv=vInfo(x.v); items.push('<div class="small warn"><b>'+esc(teamName(x.u))+'</b> — '+esc(vv[1].toLowerCase())+' sur « '+esc(setLabel(p,rs))+' »'+(x.c?' : '+esc(x.c):'')+'</div>'); } });
   if(!rs) items.push('<div class="small warn">Aucune version retenue : aucun mix audio reconnu.</div>');
   else {
     var miss=ROLES.filter(function(r){return !(rs.stems[r[0]]&&rs.stems[r[0]].length);}).map(function(r){return r[1];});
@@ -1620,10 +1644,12 @@ function vOverview(){
   h+='<div class="grid g2"><div class="card"><h2>Le morceau</h2><div class="grid" style="gap:8px">'
     +'<div class="fld"><label>Histoire / ce qui se passe dans ce lieu</label><textarea rows="4" data-bind="meta.mood" placeholder="le récit, l’ambiance, les intentions musicales…">'+esc(m.mood)+'</textarea></div>'
     +'<div class="fld"><label>Style / références</label><input data-bind="meta.genre" value="'+esc(m.genre)+'" placeholder="ex. rock progressif, ambiance spatiale…"></div>'
+    +'<div class="fld"><label>Noms courts dans les fichiers audio (alias, séparés par des virgules)</label><input data-alias="1" value="'+esc(aliasText(p))+'" placeholder="ex. CM2, viva"></div>'
     +'<div class="fld"><label>Lieu sur le plan du vaisseau</label><select data-wbind="projects.'+W.projects.indexOf(p)+'.zoneId" data-re="1">'+opt('','Hors plan',!p.zoneId)+(park?park.zones.map(function(zz){return opt(zz.id,zz.name+' ('+zz.part+')',zz.id===p.zoneId);}).join(''):'')+'</select></div>'
     +'<div class="small muted">Nom du projet Reaper conseillé : <b>'+esc(p.name)+'</b> (le script Reaper s’en sert pour retrouver ce morceau).</div>'
     +'<div><button class="sm danger" data-a="deltrack">Supprimer ce morceau</button></div></div></div>';
   h+='<div class="card" id="ovaudio">'+ovAudioHTML()+'</div></div>';
+  h+='<div class="grid g2"><div class="card" id="ovwarn">'+ovWarnHTML()+'</div><div class="card" id="ovjournal">'+ovJournalHTML(p)+'</div></div>';
   h+='<div class="card"><h2>Enregistrement par instrument</h2><div class="scroll"><table class="t"><tr><th>Instrument</th><th>État (plusieurs possibles)</th><th>Stems (version retenue)</th><th>Note</th></tr>';
   REC_COLS.forEach(function(c){
     var rm=recGet(p,c[0]), fl=rs&&rs.stems[c[0]]?rs.stems[c[0]]:[];
@@ -1631,8 +1657,8 @@ function vOverview(){
       +'<td class="small">'+(c[0]==='midi'?'<span class="muted">—</span>':(fl.length?'<button class="sm" data-a="audplay" data-v="'+esc(fl[0].id)+'">'+IC.play+'</button> '+fl.length+' fichier(s)':'<span class="muted">absent</span>'))+'</td>'
       +'<td><input data-recnote="1" data-pid="'+p.id+'" data-role="'+c[0]+'" value="'+esc(rm.n||'')+'" placeholder="ex. prise 3 retenue, à doubler…"></td></tr>';
   });
-  h+='</table></div></div><div class="card" id="ovwarn">'+ovWarnHTML()+'</div>';
-  h+='<div class="card"><h2>Structure & courbe de tempo</h2>'+timeline(lay,true)+tempoChart(lay)+'</div>';
+  h+='</table></div></div>';
+  h+='<div class="card"><h2>Structure & courbe de tempo</h2>'+timeline(lay,true)+tempoChart(lay)+ovSecNotesHTML(p)+'</div>';
   return h;
 }
 
@@ -1649,12 +1675,12 @@ function versionCardHTML(p,s,i,ref){
   var d=s.mix?fileDur(s.mix):null, on=s.mix&&AUD.cur===s.mix.id&&A()&&!A().paused;
   var h='<div class="vset'+(ref?' ref':'')+(m.status==='Rejetée'?' rej':'')+'">';
   h+='<div class="row vhead"><button class="sm star'+(ref?' on':'')+'" data-a="setref" data-i="'+i+'" title="'+(ref?'Version retenue':'Marquer comme version retenue')+'" aria-label="Version retenue">'+(ref?'★':'☆')+'</button>'
-    +'<b class="vlabel">'+esc(setLabel(p,s))+'</b><span class="tag">'+esc(VKINDS.filter(function(k){return k[0]===kind;})[0][1])+'</span>'+statusTag(VSTATUS,m.status)+' '+stars(m.rate)
+    +'<b class="vlabel">'+esc(setLabel(p,s))+'</b><span class="tag">'+esc(VKINDS.filter(function(k){return k[0]===kind;})[0][1])+'</span>'+statusTag(VSTATUS,m.status)+' '+fbBadgeHTML(p,s.key)
     +(side?'<span class="tag" style="background:var(--acc);color:#fff">'+side+'</span>':'')+(prob?'<span class="tag" style="background:#e0645c;color:#fff" title="Problèmes ouverts">⚠ '+prob+'</span>':'')
     +'<span class="small muted">'+esc(fmtDate(s.mtime))+(d?' · '+fmtAud(d):'')+'</span><span class="grow"></span>'
     +'<button class="sm primary" data-a="audplay" data-v="'+(s.mix?esc(s.mix.id):'')+'"'+(s.mix?'':' disabled')+'>'+(on?IC.pause:IC.play)+' Mix</button>'
     +'<button class="sm" data-a="abset" data-i="'+i+'" data-v="a"'+(s.mix?'':' disabled')+' title="Définir comme A">A</button><button class="sm" data-a="abset" data-i="'+i+'" data-v="b"'+(s.mix?'':' disabled')+' title="Définir comme B">B</button>'
-    +'<button class="sm" data-a="vmixer" data-i="'+i+'"'+(stemRoles(s).length?'':' disabled')+'>Mixeur</button>'
+    +'<button class="sm" data-a="vmixer" data-i="'+i+'"'+(stemRoles(s).length||s.mix?'':' disabled')+'>Mixeur</button>'
     +'<button class="sm" data-a="vtoggle" data-i="'+i+'">'+(open?'Masquer ▴':'Détails ▾')+'</button></div>';
   h+='<div class="row small" style="margin:4px 0">'+(s.mix?'<span class="rolechip click" data-a="audplay" data-v="'+esc(s.mix.id)+'" style="background:'+ROLE_MIX[2]+'" title="Écouter le mix">Mix'+(d?' · '+fmtAud(d):'')+'</span>':'<span class="muted">pas de mix général</span>')
     +ROLES.filter(function(r){return s.stems[r[0]]&&s.stems[r[0]].length;}).map(function(r){ var fl=s.stems[r[0]]; return '<span class="rolechip click" data-a="audplay" data-v="'+esc(fl[0].id)+'" style="background:'+r[2]+'" title="Écouter ce stem isolé">'+esc(r[1])+(fl.length>1?' ×'+fl.length:'')+'</span>'; }).join('')+'</div>';
@@ -1662,13 +1688,14 @@ function versionCardHTML(p,s,i,ref){
   if(!s.mix) h+='<div class="vwarn">⚠ Cette version n’a <b>pas de mix général</b> : une version = un mix + ses stems. Rattache ses stems à une version qui a un mix : <select data-a="fmerge" data-key="'+esc(s.key)+'" aria-label="Rattacher à une version">'+opt('','Rattacher à…',true)+mixSets.map(function(x){return opt(x.key,setLabel(p,x),false);}).join('')+'</select></div>';
   if(s.extra.length) h+='<div class="vwarn">⚠ <b>'+(s.extra.length+1)+' fichiers « mix »</b> dans cette version : seul le plus récent est lu (« '+esc(s.mix.name)+' »). Déplace les autres vers une autre version ou cache-les (Détails → Fichiers).</div>';
   h+='<div class="row">'
-    +'<div class="fld"><label>Statut</label><select data-vf="status" data-vi="'+i+'" aria-label="Statut de la version" style="border-left:5px solid '+tcolor(VSTATUS,m.status)+'">'+VSTATUS.map(function(x){return opt(x[0],x[0],x[0]===m.status);}).join('')+'</select></div>'
-    +'<div class="fld"><label>Note</label><select data-vf="rate" data-vi="'+i+'">'+[0,1,2,3,4,5].map(function(n){return opt(n,n?'★'.repeat(n):'—',n===m.rate);}).join('')+'</select></div>'
+    +'<div class="fld"><label>Statut (décision)</label><select data-vf="status" data-vi="'+i+'" aria-label="Statut de la version" style="border-left:5px solid '+tcolor(VSTATUS,m.status)+'">'+VSTATUS.map(function(x){return opt(x[0],x[0],x[0]===m.status);}).join('')+'</select></div>'
+    +(m.rate?'<div class="fld"><label>Ancienne note générale</label><select data-vf="rate" data-vi="'+i+'">'+[0,1,2,3,4,5].map(function(n){return opt(n,n?'★'.repeat(n):'—',n===m.rate);}).join('')+'</select></div>':'')
     +'<div class="fld"><label>Type</label><select data-vf="kind" data-vi="'+i+'">'+VKINDS.map(function(x){return opt(x[0],x[1],x[0]===kind);}).join('')+'</select></div></div>';
   if(s.mix) h+='<div style="margin-top:8px">'+sectionStripHTML(p,d||0,'vsec').replace(/data-a="vsec"/g,'data-a="vsec" data-i="'+i+'"')+'</div>';
   if(open){
     h+='<div class="det"><div class="fields"><div class="fld w2"><label>Nom affiché (facultatif)</label><input data-vf="alias" data-vi="'+i+'" value="'+esc(m.alias)+'" placeholder="'+esc(s.key?cap(s.key):'(sans suffixe)')+'"></div></div>'
-      +'<div class="fld" style="margin-top:8px"><label>Commentaire sur cette version</label><textarea rows="2" data-vf="note" data-vi="'+i+'" placeholder="ce qui est bon, ce qui manque, pourquoi retenue / rejetée…">'+esc(m.note)+'</textarea>'+lastEditHTML(rk('v',p.id,vk(s.key)))+'</div>';
+      +(m.note?'<div class="fld" style="margin-top:8px"><label>Ancienne note générale (partagée, une seule pour tous)</label><textarea rows="2" data-vf="note" data-vi="'+i+'">'+esc(m.note)+'</textarea>'+lastEditHTML(rk('v',p.id,vk(s.key)))+'</div>':'')
+      +'<div style="margin-top:10px"><h3 style="margin:0 0 4px">Avis</h3>'+fbBlockHTML(p,s.key)+'</div>';
     h+='<h3 style="margin-top:10px">Annotations ('+annos.length+')</h3>';
     if(!annos.length) h+='<div class="muted small">Aucune annotation.</div>';
     annos.forEach(function(a){
@@ -1721,7 +1748,7 @@ function versionsHTML(){
   });
   return h;
 }
-function vMixer(){ return mixerHTML(curProj()); }
+function vMixer(){ var p=curProj(), f=fbCardInner(p); return mixerHTML(p)+'<div class="card" id="fbcard"'+(f?'':' hidden')+'>'+f+'</div>'; }
 
 /* ---------- structure ---------- */
 function secCard(L,i){
@@ -1758,10 +1785,9 @@ function vStructure(){
   var lay=layout();
   var h='<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Structure du morceau</h2><div class="muted">'+totalBars()+' mesures · '+fmtT1(totalSeconds())+'</div></div>';
   h+=timeline(lay,false)+tempoChart(lay);
-  h+='<hr><div class="row"><b class="small">Modèle de départ (facultatif) :</b>'+Object.keys(TEMPLATES).map(function(k){return '<button class="sm" data-a="tpl" data-v="'+esc(k)+'">'+esc(k)+'</button>';}).join('')+'</div>'
-    +'<div class="small muted" style="margin-top:6px">La structure sert de repère dans les versions (navigation par sections, durée attendue) et s’exporte vers Reaper (régions, tempo, métrique). Tu peux aussi l’importer depuis Reaper (onglet MIDI & Reaper).</div></div>';
+  h+='<div class="small muted" style="margin-top:6px">La structure sert de repère dans les versions (navigation par sections, durée attendue) et s’exporte vers Reaper (régions, tempo, métrique). Tu peux aussi l’importer depuis Reaper (onglet MIDI & Reaper).</div></div>';
   h+='<div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">Sections</h2><select id="newtype" aria-label="Type de section">'+Object.keys(SECTION_TYPES).map(function(k){return opt(k,k,false);}).join('')+'</select><button class="primary" data-a="addsec">+ Ajouter</button></div>';
-  if(!S.sections.length) h+='<div class="muted">Aucune section : ajoutes-en une, pars d’un modèle ou importe un .mid / un CSV de régions Reaper.</div>';
+  if(!S.sections.length) h+='<div class="muted">Aucune section : ajoutes-en une ou importe un .mid / un CSV de régions Reaper.</div>';
   lay.forEach(function(L,i){ h+=secCard(L,i); });
   return h+'</div>';
 }
@@ -1824,7 +1850,7 @@ function render(){
   } else {
     $('#hdr').style.display=''; $('#tabs').style.display='';
     renderHeader(); renderTabs();
-    var v={overview:vOverview,versions:vVersions,mixer:vMixer,structure:vStructure,midi:vMidi,journal:vJournal}[S.tab]||vOverview;
+    var v={overview:vOverview,versions:vVersions,mixer:vMixer,structure:vStructure,lyrics:vLyrics,midi:vMidi,journal:vJournal}[S.tab]||vOverview;
     $('#view').innerHTML=msg+v();
   }
   afterRender();
@@ -1832,6 +1858,7 @@ function render(){
 function focusSel(el){
   if(!el||el===document.body||!el.getAttribute) return '';
   if(!(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&el.type!=='checkbox'&&el.type!=='radio'&&el.type!=='range'&&el.type!=='file'))) return '';
+  if(el.getAttribute('data-fbc')!==null) return '[data-fbc][data-k="'+el.getAttribute('data-k')+'"]';
   var attrs=['data-wbind','data-bind','data-vf','data-rf','id'];
   for(var i=0;i<attrs.length;i++){
     var v=el.getAttribute(attrs[i]);
@@ -1888,7 +1915,7 @@ function audInfoAll(){
   var sig=AUD.ver+'#'+AUD.rev+'#'+audTrackSig();
   if(AUD.info&&AUD.infoSig===sig) return AUD.info;
   var byCode={}, keys=[], info={}, groups={};
-  W.projects.forEach(function(p){ byCode[p.code]=p; var k=normKey(p.title); if(k.length>=3) keys.push({p:p,key:' '+k+' ',len:k.length}); });
+  W.projects.forEach(function(p){ byCode[p.code]=p; var k=normKey(p.title); if(k.length>=3) keys.push({p:p,key:' '+k+' ',len:k.length}); aliasesOf(p).forEach(function(a){ var ak=normKey(a); if(ak.length>=2) keys.push({p:p,key:' '+ak+' ',len:ak.length}); }); });
   audAll().forEach(function(f){
     var ov=W.audio.ov[f.key]||{}, hid=!!W.audio.hidden[f.key], p=null, how='none';
     if(ov.p){ p=projById(ov.p); if(p) how='manual'; }
@@ -2286,7 +2313,7 @@ function recSeedAll(force,w){
 function recDots(p){
   return '<span class="sdots">'+REC_COLS.map(function(c){
     var r=recGet(p,c[0]), d=recDominant(r), t=d?rtag(d):null;
-    return '<i class="sd'+(t?'':' off')+'" style="--c:'+(t?t[2]:'transparent')+'" title="'+esc(c[2]+' : '+(r.s.join(', ')||'—'))+'"></i>';
+    return '<i class="sd'+(t?'':' off')+'" style="--c:'+(t?t[4]:'transparent')+'" title="'+esc(c[2]+' : '+(r.s.join(', ')||'—'))+'"></i>';
   }).join('')+'</span>';
 }
 function recProgress(p){
@@ -2298,7 +2325,7 @@ function rtoggleHTML(p,role){
   var r=recGet(p,role);
   return RTAGS.map(function(t){
     var on=r.s.indexOf(t[0])>=0;
-    return '<span class="rtog'+(on?' on':'')+'" data-a="rectoggle" data-pid="'+p.id+'" data-role="'+role+'" data-tag="'+esc(t[0])+'" role="button" tabindex="0" aria-pressed="'+on+'"'+(on?' style="background:'+t[2]+';color:'+t[3]+';border-color:'+t[2]+'"':' style="border-color:'+t[2]+'"')+'>'+esc(t[1])+'</span>';
+    return '<span class="rtog'+(on?' on':'')+'" data-a="rectoggle" data-pid="'+p.id+'" data-role="'+role+'" data-tag="'+esc(t[0])+'" role="button" tabindex="0" aria-pressed="'+on+'"'+(on?' style="background:'+t[2]+';color:'+t[3]+';border-color:'+t[4]+'"':' style="--c:'+t[4]+'"')+'>'+esc(t[1])+'</span>';
   }).join('');
 }
 /* ---------- page « Avancement » (tableau morceaux × instruments) ---------- */
@@ -2552,7 +2579,7 @@ function layersBarHTML(){
 }
 function vShip(){
   var park=curPark();
-  if(!park) return '<div class="blank"><h2>Aucun plan</h2><div class="row"><button class="primary" data-a="resetberceau">Recréer le plan du Berceau</button></div></div>';
+  if(!park) return '<div class="blank"><h2>Aucun plan</h2><div class="muted" style="margin:6px 0">Le plan est vide (espace supprimé ou pas encore chargé ?). Importe une sauvegarde, ou recharge l’espace depuis le dossier partagé (page Équipe).</div><div class="row"><button class="primary" data-a="impws">Importer une sauvegarde (.json)</button><button data-a="goteam">Page Équipe</button><button class="sm danger" data-a="resetberceau">Recréer un plan vide</button></div></div>';
   var h='<div class="card"><div class="row" style="justify-content:space-between">'+layersBarHTML()
     +'<div class="row"><button data-a="playvis">'+IC.play+' Lire le parcours affiché</button><button data-a="toggleedit" class="'+(W.edit?'primary':'')+'">'+(W.edit?'Terminer la modification':'Modifier le plan')+'</button>'+(W.edit?'<button data-a="addzone">+ Lieu</button>':'')
     +(park.layout!=='fork'?'<button data-a="relayout" title="Place B et C comme deux fins alternatives après A (les lieux sont repositionnés)">B / C en fins alternatives</button>':'')
@@ -2571,7 +2598,7 @@ function vShip(){
    Chaque donnée partagée est un « registre » (clé -> valeur, horodaté). À l'affichage, on fusionne tous les journaux :
    pour chaque clé, la modification la plus récente l'emporte, et l'auteur est connu. Les copies « en conflit » créées par
    Drive sont lues comme des journaux supplémentaires : elles ne peuvent rien écraser. */
-var TEAM_ROOT='_berceau_root.json', TEAM_SCHEMA=4, TEAM_LS_USER='berceau-user', DUR_LS='berceau-dur', AUTODUR_LS='berceau-autodur';
+var TEAM_ROOT='_berceau_root.json', TEAM_SCHEMA=5, TEAM_LS_USER='berceau-user', DUR_LS='berceau-dur', AUTODUR_LS='berceau-autodur';
 var TEAM={user:{id:'',name:''},on:false,status:'none',io:null,handle:null,dirName:'',rootId:'',err:'',note:'',
   myRegs:{},myDur:{},sharedDur:{},lastPub:{},merged:{},docs:{},files:{},users:{},presence:{},presFiles:{},
   activity:[],unseen:0,lastOk:0,lastWrite:0,busy:false,rerun:false,dirtyV:0,flushedV:0,kickT:0,flushT:0,tickT:0,presT:0,
@@ -2599,8 +2626,9 @@ function teamLoadUser(){
 function teamSaveUser(){ try{ localStorage.setItem(TEAM_LS_USER,JSON.stringify(TEAM.user)); }catch(e){} }
 function teamName(id){
   if(!id) return '';
+  var al=TEAM.alias[id]; if(al){ if(al.to===TEAM.user.id) return TEAM.user.name||'moi'; var ua=TEAM.users[al.to]; return (ua&&ua.name)||al.name||'collègue'; }
   if(id===TEAM.user.id) return TEAM.user.name||'moi';
-  var u=TEAM.users[id]; return (u&&u.name)||'collègue';
+  var u=TEAM.users[id]; return (u&&u.name)||TEAM.names[id]||'collègue';
 }
 function teamSetName(n){
   n=String(n||'').trim().slice(0,40); if(!n) return false;
@@ -2628,6 +2656,9 @@ function sharedRegs(w){
     Object.keys(av.annos).forEach(function(vk){ (Array.isArray(av.annos[vk])?av.annos[vk]:[]).forEach(function(a){ if(a&&a.id) R[rk('a',id,vk,a.id)]=a; }); });
     Object.keys(av.rec).forEach(function(role){ R[rk('r',id,role)]=av.rec[role]; });
     (d.journal||[]).forEach(function(j){ if(j&&j.id) R[rk('j',id,j.id)]=j; });
+    R[rk('p',id,'al')]=aliasesOf(p);
+    if(d.lyrics&&(d.lyrics.text||(d.lyrics.h&&d.lyrics.h.length))) R[rk('ly',id)]=d.lyrics;
+    var fbs=av.fb||{}; Object.keys(fbs).forEach(function(vkk){ Object.keys(fbs[vkk]||{}).forEach(function(u){ if(fbs[vkk][u]) R[rk('b',id,vkk,u)]=fbs[vkk][u]; }); });
   });
   var au=w.audio, keys={};
   Object.keys(au.ov).forEach(function(k){ keys[k]=1; }); Object.keys(au.hidden).forEach(function(k){ keys[k]=1; });
@@ -2667,6 +2698,7 @@ function teamApplyKeys(keys){
         else if(P[2]==='meta'){ if(v) Object.keys(v).forEach(function(f){ p.data.meta[f]=clone(v[f]); }); }
         else if(P[2]==='sec') p.data.sections=Array.isArray(v)?clone(v):[];
         else if(P[2]==='ref') p.data.av.ref=v||'';
+        else if(P[2]==='al') p.aliases=Array.isArray(v)?clone(v):[];
         break;
       case 'v':
         p=projById(P[1]); if(!p) break;
@@ -2689,6 +2721,19 @@ function teamApplyKeys(keys){
         var ji=-1; p.data.journal.forEach(function(e,i){ if(e.id===P[2]) ji=i; });
         if(v==null){ if(ji>=0) p.data.journal.splice(ji,1); } else { if(ji>=0) p.data.journal[ji]=clone(v); else p.data.journal.push(clone(v)); }
         p.data.journal.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+        break;
+      case 'ly':
+        p=projById(P[1]); if(!p) break;
+        var lcur=p.data.lyrics, linc=(v&&typeof v==='object')?clone(v):{text:'',h:[]};
+        if(!Array.isArray(linc.h)) linc.h=[];
+        if(lcur&&lcur.text&&lcur.text!==linc.text&&lcur.by===TEAM.user.id&&!linc.h.some(function(e){ return e.text===lcur.text; })) linc.h=[{text:lcur.text,by:lcur.by,ts:lcur.ts||0}].concat(linc.h).slice(0,6);   /* modification simultanée : mon texte remplacé reste dans l’historique */
+        p.data.lyrics=linc; UI.ly.base=null;
+        break;
+      case 'b':
+        p=projById(P[1]); if(!p) break;
+        var fbg=fbAll(p); if(!fbg[P[2]]) fbg[P[2]]={};
+        if(v==null) delete fbg[P[2]][P[3]]; else fbg[P[2]][P[3]]=clone(v);
+        if(!Object.keys(fbg[P[2]]).length) delete fbg[P[2]];
         break;
       case 'f':
         if(v==null){ delete au.ov[P[1]]; delete au.hidden[P[1]]; }
@@ -2713,11 +2758,13 @@ function teamDescribe(k){
   switch(P[0]){
     case 'park': return 'le plan du vaisseau';
     case 'z': return 'le lieu « '+(zoneNameOf(P[1])||'?')+' »';
-    case 'p': return P[2]==='st'?'le statut de '+lab:P[2]==='id'?'le morceau '+lab:P[2]==='sec'?'la structure de '+lab:P[2]==='meta'?'la fiche de '+lab:P[2]==='ref'?'la version retenue de '+lab:'le morceau '+lab;
+    case 'p': return P[2]==='st'?'le statut de '+lab:P[2]==='id'?'le morceau '+lab:P[2]==='sec'?'la structure de '+lab:P[2]==='meta'?'la fiche de '+lab:P[2]==='ref'?'la version retenue de '+lab:P[2]==='al'?'les noms courts de '+lab:'le morceau '+lab;
     case 'v': return 'la version « '+(P[2]==='_'?'(sans suffixe)':cap(P[2]))+' » de '+lab;
     case 'a': return 'une annotation sur '+lab+' (version « '+(P[2]==='_'?'(sans suffixe)':cap(P[2]))+' »)';
     case 'r': var rc=REC_COLS.filter(function(c){return c[0]===P[2];})[0]; return 'l’enregistrement '+(rc?rc[2]:P[2])+' de '+lab;
     case 'j': return 'le journal de '+lab;
+    case 'ly': return 'les lyrics de '+lab;
+    case 'b': return 'son avis sur la version « '+(P[2]==='_'?'(sans suffixe)':cap(P[2]))+' » de '+lab;
     case 'f': return 'le classement du fichier « '+String(P[1]).split('/').pop().replace(/^(mix|stem)::/,'')+' »';
   }
   return k;
@@ -2728,6 +2775,7 @@ function FsIO(dir){ this.dir=dir; }
 FsIO.prototype.list=async function(){
   var out=[]; for await (var e of this.dir.entries()){ if(e[1].kind==='file'){ var f=await e[1].getFile(); out.push({name:e[0],size:f.size,mtime:f.lastModified}); } } return out;
 };
+FsIO.prototype.remove=async function(name){ await this.dir.removeEntry(name); };
 FsIO.prototype.exists=async function(name){ try{ await this.dir.getFileHandle(name); return true; }catch(e){ return false; } };
 FsIO.prototype.read=async function(name){ var fh=await this.dir.getFileHandle(name); return await (await fh.getFile()).text(); };
 FsIO.prototype.write=async function(name,text){ var fh=await this.dir.getFileHandle(name,{create:true}), w=await fh.createWritable(); await w.write(text); await w.close(); };
@@ -2746,7 +2794,7 @@ async function teamFindRoot(h){
 }
 function teamLpKey(){ return 'berceau-lastpub:'+TEAM.rootId; }
 function teamSaveLocal(){ try{ localStorage.setItem(WKEY,JSON.stringify(W)); localStorage.setItem(teamLpKey(),JSON.stringify(TEAM.lastPub)); }catch(e){} }   /* toujours ensemble : sinon, après un redémarrage, des éléments reçus sembleraient « supprimés » */
-function teamLoadLocal(){ try{ TEAM.lastPub=JSON.parse(localStorage.getItem(teamLpKey())||'{}')||{}; }catch(e){ TEAM.lastPub={}; } }
+function teamLoadLocal(){ try{ TEAM.lastPub=JSON.parse(localStorage.getItem(teamLpKey())||'{}')||{}; }catch(e){ TEAM.lastPub={}; } try{ TEAM.mt=JSON.parse(localStorage.getItem('berceau-mt:'+TEAM.rootId)||'{}')||{}; }catch(e){ TEAM.mt={}; } }
 
 async function teamPickFolder(){
   if(!window.showDirectoryPicker){ TEAM.err='Ce navigateur ne peut pas choisir de dossier : utilise Chrome ou Edge sur ordinateur.'; refreshTeamUI(); return; }
@@ -2777,7 +2825,7 @@ async function teamReconnect(){
 }
 function teamStop(){ clearInterval(TEAM.tickT); clearInterval(TEAM.presT); clearTimeout(TEAM.kickT); clearTimeout(TEAM.flushT); TEAM.tickT=TEAM.presT=TEAM.kickT=TEAM.flushT=0; }
 async function teamDisconnect(forget){
-  teamStop(); TEAM.on=false; TEAM.status='none'; TEAM.io=null; TEAM.docs={}; TEAM.files={}; TEAM.myRegs={}; TEAM.merged={}; TEAM.users={}; TEAM.mass=null; TEAM.massKeys={};
+  teamStop(); TEAM.on=false; TEAM.status='none'; TEAM.io=null; TEAM.docs={}; TEAM.files={}; TEAM.myRegs={}; TEAM.merged={}; TEAM.users={}; TEAM.mass=null; TEAM.massKeys={}; TEAM.alias={}; TEAM.myAlias={}; TEAM.backups=[];
   if(forget){ TEAM.handle=null; try{ await idbDel('dataDir'); }catch(e){} }
   W.team={on:false,name:'',rootId:''}; save(true); render();
 }
@@ -2797,7 +2845,7 @@ async function teamInit(){
 
 /* ---------- lecture des journaux de toute l'équipe ---------- */
 async function teamReadDocs(){
-  var list=await TEAM.io.list(), me=TEAM.user.id, jn={}, pn={};
+  var list=await TEAM.io.list(), me=TEAM.user.id, jn={}, pn={}, bk=[];
   for(var i=0;i<list.length;i++){
     var f=list[i], sig=f.mtime+'|'+f.size;
     if(/^journal_.+\.json$/i.test(f.name)){
@@ -2806,11 +2854,14 @@ async function teamReadDocs(){
         try{ var d=JSON.parse(await TEAM.io.read(f.name)); if(d&&d.kind==='berceau-journal'&&d.regs&&typeof d.regs==='object'&&d.user&&d.user.id){ TEAM.docs[f.name]=d; } else delete TEAM.docs[f.name]; TEAM.files[f.name]=sig; }
         catch(e){ TEAM.partial++; /* fichier en cours d'écriture ou de synchro : on garde la lecture précédente et on réessaie */ }
       }
+    } else if(/^backup_.+\.json$/i.test(f.name)){ bk.push({name:f.name,size:f.size,mtime:f.mtime});
     } else if(/^presence_.+\.json$/i.test(f.name)){
       pn[f.name]=1;
       if(TEAM.presFiles[f.name]!==sig){ try{ TEAM.presence[f.name]=JSON.parse(await TEAM.io.read(f.name)); TEAM.presFiles[f.name]=sig; }catch(e){} }
     }
   }
+  TEAM.backups=bk;
+  if(!jn['journal_'+me+'.json']&&TEAM.lastWrite&&Object.keys(TEAM.myRegs).length) TEAM.dirtyV++;   /* mon journal a disparu du dossier (supprimé à la main ?) : je le réécris */
   Object.keys(TEAM.docs).forEach(function(n){ if(!jn[n]){ delete TEAM.docs[n]; delete TEAM.files[n]; } });
   Object.keys(TEAM.presence).forEach(function(n){ if(!pn[n]){ delete TEAM.presence[n]; delete TEAM.presFiles[n]; } });
   /* mes propres journaux (autre poste, copie en conflit) : on les fond dans ma mémoire pour ne rien perdre au prochain enregistrement */
@@ -2818,26 +2869,30 @@ async function teamReadDocs(){
     var d=TEAM.docs[n]; if(d.user.id!==me) return;
     Object.keys(d.regs).forEach(function(k){ var r=d.regs[k]; if(r&&typeof r.t==='number'&&(!TEAM.myRegs[k]||r.t>TEAM.myRegs[k].t)){ TEAM.myRegs[k]=r; TEAM.dirtyV++; } });
     if(d.d) Object.keys(d.d).forEach(function(k){ if(TEAM.myDur[k]===undefined){ TEAM.myDur[k]=d.d[k]; TEAM.dirtyV++; } });
+    if(d.alias&&typeof d.alias==='object') Object.keys(d.alias).forEach(function(k){ if(!TEAM.myAlias[k]){ TEAM.myAlias[k]=d.alias[k]; TEAM.dirtyV++; } });
+    if(d.names&&typeof d.names==='object') Object.keys(d.names).forEach(function(k){ if(!TEAM.myNames[k]){ TEAM.myNames[k]=d.names[k]; TEAM.dirtyV++; } });
   });
   /* même compte sur deux postes : si mon fichier a été écrasé par l'autre poste, je le réécris avec l'ensemble (les deux postes finissent par contenir l'union) */
   var mine=TEAM.docs['journal_'+me+'.json'];
   if(mine){ for(var k in TEAM.myRegs){ var r0=mine.regs[k]; if(!r0||r0.t<TEAM.myRegs[k].t){ TEAM.dirtyV++; break; } } }
 }
 function teamMerge(){
-  var me=TEAM.user.id, m={}, users={}, sd={};
+  var me=TEAM.user.id, m={}, users={}, sd={}, al={}, nm={};
   function consider(k,t,u,v){ var c=m[k]; if(!c||t>c.t||(t===c.t&&u>c.u)) m[k]={t:t,u:u,v:v}; }
   Object.keys(TEAM.docs).forEach(function(n){
-    var d=TEAM.docs[n], u=d.user.id; if(u===me) return;
-    Object.keys(d.regs).forEach(function(k){ var r=d.regs[k]; if(r&&typeof r.t==='number') consider(k,r.t,u,r.v===undefined?null:r.v); });
+    var d=TEAM.docs[n], u=d.user.id; if(d.alias&&typeof d.alias==='object') Object.keys(d.alias).forEach(function(k2){ al[k2]=d.alias[k2]; }); if(d.names&&typeof d.names==='object') Object.keys(d.names).forEach(function(k4){ nm[k4]=d.names[k4]; }); if(u===me) return;
+    Object.keys(d.regs).forEach(function(k){ var r=d.regs[k]; if(r&&typeof r.t==='number'&&!((d.schema||0)<5&&r.v==null&&isV5Key(k))) consider(k,r.t,r.o||u,r.v===undefined?null:r.v);   /* un poste en v4 encore ouvert ne connaît pas les entrées v5 : ses « suppressions » de ces entrées sont ignorées */ });
     if(d.d) Object.keys(d.d).forEach(function(k){ sd[k]=d.d[k]; });
     var U=users[u]||(users[u]={id:u,name:'',saved:0,dirs:null,n:0});
     if((d.saved||0)>=U.saved){ U.name=d.user.name||U.name; U.saved=d.saved||0; U.dirs=d.dirs||U.dirs; }
     U.n=Math.max(U.n,Object.keys(d.regs).length);
   });
-  Object.keys(TEAM.myRegs).forEach(function(k){ var r=TEAM.myRegs[k]; consider(k,r.t,me,r.v===undefined?null:r.v); });
+  Object.keys(TEAM.myRegs).forEach(function(k){ var r=TEAM.myRegs[k]; consider(k,r.t,r.o||me,r.v===undefined?null:r.v); });
   Object.keys(TEAM.myDur).forEach(function(k){ sd[k]=TEAM.myDur[k]; });
   users[me]={id:me,name:TEAM.user.name,saved:TEAM.lastWrite,dirs:clone(W.audio.dirs),n:Object.keys(TEAM.myRegs).length,me:true};
-  return {m:m,users:users,sd:sd};
+  Object.keys(TEAM.myAlias).forEach(function(k3){ al[k3]=TEAM.myAlias[k3]; });
+  Object.keys(TEAM.myNames).forEach(function(k5){ nm[k5]=TEAM.myNames[k5]; });
+  return {m:m,users:users,sd:sd,al:al,nm:nm};
 }
 
 /* ---------- publication de mes modifications ---------- */
@@ -2862,7 +2917,7 @@ function teamPublishDiff(){
 }
 async function teamFlush(){
   var v0=TEAM.dirtyV, me=TEAM.user;
-  var doc={kind:'berceau-journal',schema:TEAM_SCHEMA,user:{id:me.id,name:me.name},saved:Date.now(),dirs:clone(W.audio.dirs),regs:TEAM.myRegs,d:TEAM.myDur};
+  var doc={kind:'berceau-journal',schema:TEAM_SCHEMA,user:{id:me.id,name:me.name},saved:Date.now(),dirs:clone(W.audio.dirs),regs:TEAM.myRegs,d:TEAM.myDur,alias:TEAM.myAlias,names:TEAM.myNames};
   await TEAM.io.write('journal_'+me.id+'.json',JSON.stringify(doc));
   TEAM.flushedV=v0; TEAM.lastWrite=Date.now(); TEAM.nWrites++;
 }
@@ -2901,7 +2956,7 @@ function teamApplyMerged(res,silent){
 }
 function teamRenderMaybe(){
   var ae=document.activeElement, typing=!!ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||(ae.tagName==='INPUT'&&['checkbox','radio','range','file','button'].indexOf(ae.type)<0));
-  if(typing||(typeof MX!=='undefined'&&MX.playing)){ TEAM.pendingRender=true; return; }
+  if(typing||(typeof MX!=='undefined'&&MX.playing)){ TEAM.pendingRender=true; if(S.tab==='mixer'&&typeof refreshFb==='function') refreshFb(); return; }
   TEAM.pendingRender=false; renderKeepFocus();
 }
 async function teamCycle(why){
@@ -2912,9 +2967,12 @@ async function teamCycle(why){
     await teamReadDocs();
     teamPublishDiff();
     if(TEAM.dirtyV!==TEAM.flushedV) await teamFlush();
-    var res=teamMerge(); changed=teamApplyMerged(res,TEAM.first);
+    var res=teamMerge();
+    if(teamHeal(res)){ await teamFlush(); res=teamMerge(); }          /* entrées disparues du dossier (journal supprimé) : republiées avec leur date d'origine */
+    changed=teamApplyMerged(res,TEAM.first); TEAM.alias=res.al||{}; TEAM.names=res.nm||{}; teamTrackMt(res);
     TEAM.users=res.users; TEAM.sharedDur=res.sd; teamDurApply();
     TEAM.lastOk=Date.now(); TEAM.err=''; TEAM.status='ready'; TEAM.nCycles++;
+    await teamBackupMaybe();
   }catch(e){
     if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')){ TEAM.status='needperm'; TEAM.err=''; }
     else TEAM.err='Synchronisation impossible : '+(e&&e.message||e);
@@ -2933,8 +2991,8 @@ function teamClearLocalShared(){
   W.projects=[]; W.parks=[]; W.audio.ov={}; W.audio.hidden={}; W.activeProject=''; W.view='park'; W.selZone='*'; S=newTrackData('x'); AUD.rev++; AUD.info=null;
 }
 async function teamStart(fresh,opts){
-  opts=opts||{}; TEAM.on=true; TEAM.status='ready'; TEAM.first=true; TEAM.docs={}; TEAM.files={}; TEAM.presence={}; TEAM.presFiles={}; TEAM.myRegs={}; TEAM.merged={}; TEAM.err=''; TEAM.mass=null;
-  if(fresh) TEAM.lastPub={}; else teamLoadLocal();
+  opts=opts||{}; TEAM.myAlias={}; TEAM.alias={}; TEAM.myNames={}; TEAM.names={}; TEAM.backups=[]; TEAM.on=true; TEAM.status='ready'; TEAM.first=true; TEAM.docs={}; TEAM.files={}; TEAM.presence={}; TEAM.presFiles={}; TEAM.myRegs={}; TEAM.merged={}; TEAM.err=''; TEAM.mass=null;
+  if(fresh){ TEAM.lastPub={}; TEAM.mt={}; } else teamLoadLocal();
   try{
     await teamReadDocs();
     if(fresh){
@@ -3035,7 +3093,7 @@ function teamBannerHTML(){
   }
   if(TEAM.status==='needperm') h+='<div class="msg" role="status" style="border-left-color:var(--warn)">Le navigateur demande de confirmer l’accès au dossier partagé. <button class="primary sm" data-a="teamreconnect">Reconnecter « '+esc(TEAM.dirName||'dossier')+' »</button></div>';
   if(TEAM.mass) h+='<div class="msg" role="alert" style="border-left-color:var(--bad)"><b>Suppression massive détectée</b> : '+TEAM.mass.n+' entrées partagées ont disparu de ton poste (sur '+TEAM.mass.of+'). Rien n’a été publié. Si ce n’est pas voulu (stockage du navigateur vidé ?), restaure l’espace du dossier. <div class="row" style="margin-top:6px"><button class="primary sm" data-a="teammassrestore">Restaurer depuis le dossier</button><button class="sm danger" data-a="teammassok">Confirmer la suppression pour toute l’équipe</button></div></div>';
-  if(W.view==='park'&&!W.projects.length&&!TEAM.on) h+='<div class="msg" role="status">Aucun morceau pour l’instant. Va dans <b>Équipe</b> pour connecter le dossier partagé (l’espace s’y charge tout seul), ou importe l’espace initial (« Importer (.json) » sur le plan).</div>';
+  if(W.view==='park'&&!W.projects.length&&!TEAM.on) h+='<div class="msg" role="status">Aucun morceau pour l’instant. Va dans <b>Équipe</b> pour connecter le dossier partagé (l’espace s’y charge tout seul), ou importe une sauvegarde (page Équipe › « Importer une sauvegarde »).</div>';
   return h;
 }
 function refreshTeamUI(){
@@ -3048,31 +3106,50 @@ function teamDirsMismatch(u){
   ['mix','stem','any'].forEach(function(k){ if(me[k]&&d[k]&&me[k]!==d[k]) bad.push(slotShort(k)+' : « '+d[k]+' » (toi : « '+me[k]+' »)'); });
   return bad;
 }
+function teamFilesOf(uid){ return Object.keys(TEAM.docs).filter(function(n){ return TEAM.docs[n].user.id===uid; }).sort(); }
 function vTeamInner(){
   var me=TEAM.user, on=TEAM.on, h='', now=Date.now();
-  h+='<div class="card"><h2>Moi</h2><div class="row"><div class="fld"><label>Mon nom (signe mes annotations et mes modifications)</label><input id="tm_name" value="'+esc(me.name)+'" style="width:240px"></div><button class="primary sm" data-a="teamname">Enregistrer</button><span class="small muted">Identifiant : '+esc(me.id)+'</span></div></div>';
+  h+='<div class="card"><h2>Moi</h2><div class="row"><div class="fld"><label>Mon nom (signe mes annotations, mes avis et mes modifications)</label><input id="tm_name" value="'+esc(me.name)+'" style="width:240px"></div><button class="primary sm" data-a="teamname">Enregistrer</button></div>'
+    +'<div class="small muted" style="margin-top:8px">Identifiant de ce poste : <code>'+esc(me.id)+'</code> · fichier <code>journal_'+esc(me.id)+'.json</code> <button class="sm" data-a="teamcopyid">Copier l’identifiant</button></div>'
+    +'<div class="small muted" style="margin-top:4px">Si tu travailles sur plusieurs ordinateurs, chacun a son propre identifiant et apparaît comme une personne de plus : dans le tableau « Équipe » ci-dessous, <b>Reprendre cet identifiant</b> permet d’utiliser le même sur ce poste, et <b>Retirer</b> d’en supprimer proprement un ancien.</div></div>';
   var st=on?(TEAM.err?'<span class="bad">● '+esc(TEAM.err)+'</span>':'<span class="ok">● Connecté</span>'):(TEAM.status==='needperm'?'<span class="warn">● Accès à confirmer</span>':'<span class="muted">● Non connecté</span>');
   h+='<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Dossier de données partagé</h2><div class="row">';
   if(!on&&TEAM.status!=='needperm') h+='<button class="primary sm" data-a="teampick">Choisir le dossier partagé…</button>';
   if(TEAM.status==='needperm') h+='<button class="primary sm" data-a="teamreconnect">Reconnecter</button>';
   if(on) h+='<button class="sm" data-a="teamsync">Synchroniser maintenant</button><button class="sm" data-a="teampick">Changer de dossier</button><button class="sm danger" data-a="teamdisconnect">Se déconnecter</button>';
   h+='</div></div><div class="row small" style="margin-bottom:6px">'+st;
-  if(on) h+='<span class="tag">📁 '+esc(TEAM.dirName)+'</span><span class="muted">dernière synchro : '+(TEAM.lastOk?fmtDate(TEAM.lastOk):'—')+'</span><span class="muted">'+Object.keys(TEAM.merged).filter(function(k){return TEAM.merged[k].v!=null;}).length+' entrées partagées</span>'+(TEAM.dirtyV!==TEAM.flushedV?'<span class="warn">écriture en attente…</span>':'')+(TEAM.partial?'<span class="muted" title="Lectures ignorées pendant que Drive écrivait un fichier">'+TEAM.partial+' lecture(s) différée(s)</span>':'');
+  if(on) h+='<span class="tag">\uD83D\uDCC1 '+esc(TEAM.dirName)+'</span><span class="muted">dernière synchro : '+(TEAM.lastOk?fmtDate(TEAM.lastOk):'—')+'</span><span class="muted">'+Object.keys(TEAM.merged).filter(function(k){return TEAM.merged[k].v!=null;}).length+' entrées partagées</span>'+(TEAM.dirtyV!==TEAM.flushedV?'<span class="warn">écriture en attente…</span>':'')+(TEAM.partial?'<span class="muted" title="Lectures ignorées pendant que Drive écrivait un fichier">'+TEAM.partial+' lecture(s) différée(s)</span>':'')+(TEAM.healed?'<span class="muted" title="Entrées disparues du dossier (fichier supprimé ?) et republiées depuis ce poste">'+TEAM.healed+' entrée(s) reconstituée(s)</span>':'');
   h+='</div>';
   if(!on&&TEAM.err) h+='<div class="small warn" style="margin-bottom:4px">'+esc(TEAM.err)+'</div>';
   if(TEAM.note) h+='<div class="small muted">'+esc(TEAM.note)+'</div>';
   if(!on) h+='<ol class="small muted" style="margin:6px 0 0;padding-left:18px"><li>Crée ou choisis un dossier <b>dans ton Drive synchronisé</b>, partagé en <b>édition</b> avec ceux qui commentent (par ex. <code>Berceau_data</code>).</li><li>Clique « Choisir le dossier partagé… ». Si le dossier contient déjà un espace, tu l’adoptes ; s’il est vide, ton espace actuel y est publié.</li><li>Chacun fait de même avec <b>le même dossier</b> : les modifications de chacun apparaissent chez les autres après la synchro de Drive (quelques secondes à une minute).</li></ol>';
   else h+='<div class="small muted" style="margin-top:4px">Chaque personne écrit seulement dans son propre fichier (<code>journal_…json</code>) : pas d’écrasement entre utilisateurs. Si deux personnes modifient exactement la même chose, la plus récente l’emporte et l’activité ci-dessous l’indique.</div>';
   h+='</div>';
+  /* récupération : toujours disponible, même sans plan ni dossier */
+  h+='<div class="card"><h2>Récupération et sauvegardes</h2><div class="row"><button class="primary sm" data-a="impws">Importer une sauvegarde (.json)…</button><button class="sm" data-a="expws">Exporter une sauvegarde (.json)</button>';
+  if(on) h+='<button class="sm" data-a="teamreload" title="Remplace ton espace local par ce que contiennent les journaux du dossier">Recharger depuis le dossier</button><button class="sm" data-a="teampublish" title="Republie tout ton espace local vers le dossier (il l’emporte sur les valeurs plus anciennes)">Republier mon espace local</button>';
+  h+='</div><div class="small muted" style="margin-top:6px">Le fichier importé peut être une sauvegarde de l’espace (« Exporter tout »), le fichier d’espace initial, ou <b>un journal</b> (<code>journal_….json</code>, voir le tableau ci-dessous) pour reconstruire l’espace à partir de ce seul journal. <b>Ne supprime pas les fichiers <code>journal_…</code> à la main</b> : utilise « Retirer » ; si un fichier disparaît malgré tout, les postes connectés reconstituent ses entrées.</div>';
+  if(on){
+    var bk=(TEAM.backups||[]).slice().sort(function(a,b){ return b.mtime-a.mtime; }).slice(0,6);
+    h+='<h3 style="margin:12px 0 6px">Sauvegardes automatiques dans le dossier (une par jour et par poste, 10 conservées)</h3>';
+    if(!bk.length) h+='<div class="muted small">Aucune pour l’instant : la première est écrite à la prochaine synchronisation.</div>';
+    bk.forEach(function(b){ h+='<div class="fbrow"><div class="row"><code>'+esc(b.name)+'</code><span class="small muted">'+esc(fmtDate(b.mtime))+' · '+esc(fmtBytes(b.size))+'</span><span class="grow"></span><button class="sm" data-a="teamrestorebackup" data-name="'+esc(b.name)+'">Restaurer</button></div></div>'; });
+    if(TEAM.lastBackupErr) h+='<div class="small warn">Sauvegarde automatique impossible : '+esc(TEAM.lastBackupErr)+'</div>';
+  }
+  h+='</div>';
   var us=Object.keys(TEAM.users).map(function(k){return TEAM.users[k];}).sort(function(a,b){ return (b.me?1:0)-(a.me?1:0)||String(a.name).localeCompare(String(b.name)); });
   if(on&&us.length){
-    h+='<div class="card"><h2>Équipe ('+us.length+')</h2><div class="scroll"><table class="t"><tr><th>Nom</th><th>État</th><th>Dernière écriture</th><th>Entrées</th><th>Dossiers audio</th></tr>';
+    h+='<div class="card"><h2>Équipe ('+us.length+')</h2><div class="small muted" style="margin-bottom:6px">L’identifiant relie chaque ligne à son fichier <code>journal_&lt;identifiant&gt;.json</code> dans le dossier partagé. Plusieurs lignes pour une même personne = plusieurs ordinateurs.</div><div class="scroll"><table class="t"><tr><th>Nom</th><th>Identifiant · fichiers</th><th>État</th><th>Dernière écriture</th><th>Entrées</th><th>Dossiers audio</th><th></th></tr>';
     us.forEach(function(u){
       var pr=null; Object.keys(TEAM.presence).forEach(function(k){ if(TEAM.presence[k]&&TEAM.presence[k].id===u.id) pr=TEAM.presence[k]; });
-      var online=u.me||(pr&&now-(pr.t||0)<120000), bad=teamDirsMismatch(u);
-      h+='<tr><td><b>'+esc(u.name||'(sans nom)')+'</b>'+(u.me?' <span class="tag">moi</span>':'')+'</td><td>'+(online?'<span class="ok">● en ligne</span>':'<span class="muted">○ '+(pr?'vu '+fmtDate(pr.t):'hors ligne')+'</span>')+'</td><td class="small">'+(u.saved?fmtDate(u.saved):'—')+'</td><td>'+u.n+'</td><td class="small">'
+      var online=u.me||(pr&&now-(pr.t||0)<120000), bad=teamDirsMismatch(u), files=teamFilesOf(u.id), nm=String(u.name||'').trim().toLowerCase();
+      var dup=!!nm&&us.some(function(x){ return x.id!==u.id&&String(x.name||'').trim().toLowerCase()===nm; });
+      h+='<tr><td><b>'+esc(u.name||'(sans nom)')+'</b>'+(u.me?' <span class="tag">ce poste</span>':'')+(dup?' <span class="tag" style="background:var(--warn);color:#000" title="Plusieurs identifiants portent ce nom : probablement plusieurs ordinateurs">nom en double</span>':'')+'</td>'
+        +'<td class="small"><code>'+esc(u.id)+'</code>'+(files.length?files:['journal_'+u.id+'.json']).map(function(n){ return '<div class="muted">'+esc(n)+'</div>'; }).join('')+'</td>'
+        +'<td>'+(online?'<span class="ok">● en ligne</span>':'<span class="muted">○ '+(pr?'vu '+fmtDate(pr.t):'hors ligne')+'</span>')+'</td><td class="small">'+(u.saved?fmtDate(u.saved):'—')+'</td><td>'+u.n+'</td><td class="small">'
         +((u.dirs&&(u.dirs.mix||u.dirs.stem||u.dirs.any))?esc([u.dirs.mix&&('Mixes : '+u.dirs.mix),u.dirs.stem&&('Stems : '+u.dirs.stem),u.dirs.any&&('Mixte : '+u.dirs.any)].filter(Boolean).join(' · ')):'—')
-        +(bad.length?'<div class="warn">⚠ dossier différent : '+esc(bad.join(' ; '))+' — les réglages de fichiers sont relatifs au dossier choisi : garde le même.</div>':'')+'</td></tr>';
+        +(bad.length?'<div class="warn">⚠ dossier différent : '+esc(bad.join(' ; '))+' — les réglages de fichiers sont relatifs au dossier choisi : garde le même.</div>':'')+'</td>'
+        +'<td>'+(u.me?'':'<div class="row" style="flex-wrap:nowrap"><button class="sm" data-a="teamtakeid" data-uid="'+esc(u.id)+'" title="Ce poste signera avec cet identifiant">Reprendre cet identifiant</button><button class="sm danger" data-a="teamremoveuser" data-uid="'+esc(u.id)+'" title="Reprend ses entrées dans ton journal puis supprime ses fichiers">Retirer</button></div>')+'</td></tr>';
     });
     h+='</table></div></div>';
   }
@@ -3082,11 +3159,9 @@ function vTeamInner(){
     TEAM.activity.slice(0,30).forEach(function(a){ h+='<div class="anno">'+(a.over?'<span class="tag" style="background:var(--warn);color:#000">⚠ écrasée</span>':'')+'<span class="small muted">'+esc(fmtDate(a.t))+'</span><span class="atxt"><b>'+esc(teamName(a.u))+'</b> '+(a.del?'a supprimé ':'a modifié ')+esc(a.what)+(a.over?' — <b>ta modification de cet élément a été remplacée</b>':'')+'</span></div>'; });
     h+='</div>';
   }
-  h+='<div class="card"><h2>Outils</h2><div class="row">';
-  if(on) h+='<button class="sm" data-a="teampublish" title="Republie tout ton espace local vers le dossier (il l’emporte sur les valeurs plus anciennes)">Republier mon espace local</button>';
-  h+='<button class="sm" data-a="expws">Sauvegarde (.json)</button></div>';
+  h+='<div class="card"><h2>Outils</h2>';
   var orph=audOrphans();
-  h+='<div class="small" style="margin-top:8px">'+(orph.length?'<span class="warn">⚠ '+orph.length+' réglage(s) de fichier sans fichier correspondant.</span> <button class="sm" data-a="audrepair">Réparer par nom</button>':'<span class="muted">Réglages de fichiers : aucun orphelin.</span>')+'</div>';
+  h+='<div class="small">'+(orph.length?'<span class="warn">⚠ '+orph.length+' réglage(s) de fichier sans fichier correspondant.</span> <button class="sm" data-a="audrepair">Réparer par nom</button>':'<span class="muted">Réglages de fichiers : aucun orphelin.</span>')+'</div>';
   h+='<div class="small muted" style="margin-top:8px"><b>Drive pour ordinateur</b> : en mode <i>streaming</i>, un fichier n’est téléchargé qu’à sa première lecture (le mixeur télécharge alors tous les stems de la version). Pour travailler un morceau, clic droit sur son dossier de stems › <i>Accès hors connexion › Disponible hors connexion</i>. Les durées sont mesurées à la demande puis partagées avec l’équipe, pour éviter de tout télécharger.</div>';
   h+='<label class="row small" style="margin-top:6px"><input type="checkbox" data-a="autodur"'+(TEAM.autoDur?' checked':'')+'> Mesurer automatiquement les durées des fichiers (déconseillé avec Drive en streaming)</label></div>';
   return h;
@@ -3113,6 +3188,253 @@ function teamChangeHandler(el){
 document.addEventListener('focusout',function(){ if(TEAM.pendingRender) setTimeout(teamRenderMaybe,200); });
 document.addEventListener('visibilitychange',function(){ if(!document.hidden&&TEAM.on) teamCycle('visible'); });
 window.addEventListener('focus',function(){ if(TEAM.on) teamCycle('focus'); });
+
+/* ============================== V5 : avis par personne, lyrics, alias de fichiers, vue d’ensemble, récupération ============================== */
+TEAM.alias={}; TEAM.myAlias={}; TEAM.names={}; TEAM.myNames={}; TEAM.backups=[]; TEAM.mt={}; TEAM.healed=0; TEAM.lastBackupErr='';
+UI.ly={base:null};
+var VERDICTS=[['ok','Validé','#3aa76d','#ffffff','✔'],['res','Avec réserves','#d9a21b','#2b1d00','~'],['ko','À refaire','#e0645c','#ffffff','✕']];
+var DEFAULT_ALIASES={'A.03':['l’admin','admin'],'A.05':['CM1'],'A.06':['viva'],'A.08':['CM2']};
+function vInfo(k){ for(var i=0;i<VERDICTS.length;i++) if(VERDICTS[i][0]===k) return VERDICTS[i]; return null; }
+function aliasesOf(p){ return Array.isArray(p.aliases)?p.aliases:(DEFAULT_ALIASES[p.code]?DEFAULT_ALIASES[p.code].slice():[]); }
+function aliasText(p){ return aliasesOf(p).join(', '); }
+function setAliases(p,txt){
+  var seen={}, out=[];
+  String(txt||'').split(/[,;\n]+/).forEach(function(x){ x=x.trim(); var k=normKey(x); if(x&&k.length>=2&&!seen[k]){ seen[k]=1; out.push(x.slice(0,40)); } });
+  p.aliases=out.slice(0,12); AUD.rev++; AUD.info=null; p.mod=Date.now(); save();
+}
+function isV5Key(k){ return /^(ly|b)\|/.test(k)||/^p\|[^|]*\|al$/.test(k); }
+function resolveId(id){ var al=TEAM.alias[id]; return al&&al.to?al.to:id; }
+
+/* ---------- avis par personne sur une version (étoiles + verdict + commentaire) ---------- */
+function fbAll(p){ if(!p.data.av.fb||typeof p.data.av.fb!=='object'||Array.isArray(p.data.av.fb)) p.data.av.fb={}; return p.data.av.fb; }
+function fbOf(p,key){ var f=fbAll(p)[vk(key)]; return (f&&typeof f==='object')?f:{}; }
+function fbList(p,key){
+  var f=fbOf(p,key), by={};
+  Object.keys(f).forEach(function(u){
+    var x=f[u]; if(!x) return; var ru=resolveId(u), e={u:ru,r:x.r|0,v:x.v||'',c:x.c||'',ts:x.ts||0};
+    if(!by[ru]||e.ts>by[ru].ts) by[ru]=e;                  /* deux identifiants d’une même personne : le plus récent l’emporte */
+  });
+  return Object.keys(by).map(function(u){ return by[u]; }).sort(function(a,b){ return b.ts-a.ts; });
+}
+function fbSummary(p,key){
+  var l=fbList(p,key), s={n:l.length,rated:0,sum:0,avg:0,ok:0,res:0,ko:0,list:l};
+  l.forEach(function(x){ if(x.r>0){ s.rated++; s.sum+=x.r; } if(x.v==='ok') s.ok++; else if(x.v==='res') s.res++; else if(x.v==='ko') s.ko++; });
+  s.avg=s.rated?s.sum/s.rated:0; return s;
+}
+function fbSet(p,key,patch){
+  var all=fbAll(p), k=vk(key), grp=all[k]||(all[k]={}), me=TEAM.user.id, cur=clone(grp[me])||{r:0,v:'',c:''};
+  Object.keys(patch).forEach(function(f){ cur[f]=patch[f]; });
+  cur.r=clamp(cur.r|0,0,5); cur.ts=Date.now();
+  if(!cur.r&&!cur.v&&!String(cur.c||'').trim()) delete grp[me]; else grp[me]=cur;
+  if(!Object.keys(grp).length) delete all[k];
+  p.mod=Date.now(); save();
+}
+function fbBadgeHTML(p,key){
+  var s=fbSummary(p,key);
+  if(!s.n){ var m=vget(p,key); return m.rate?'<span title="Ancienne note générale">'+stars(m.rate)+'</span>':''; }
+  var h='<span class="fbsum" title="Avis de l’équipe">';
+  if(s.rated) h+='<span class="stars" title="Moyenne '+s.avg.toFixed(1).replace('.',',')+' / 5 sur '+s.rated+' avis">★ '+s.avg.toFixed(1).replace('.',',')+'</span>';
+  VERDICTS.forEach(function(v){ var n=s[v[0]]; if(n) h+='<span class="fbmini" style="background:'+v[2]+';color:'+v[3]+'" title="'+n+' × '+esc(v[1])+'">'+v[4]+' '+n+'</span>'; });
+  return h+'<span class="small muted"> '+s.n+' avis</span></span>';
+}
+function fbStarsHTML(n){ n=n|0; return '<span class="stars">'+'★'.repeat(n)+'<span class="muted">'+'☆'.repeat(5-n)+'</span></span>'; }
+function fbBlockHTML(p,key){
+  var me=TEAM.user, list=fbList(p,key), mine=null, others=[];
+  list.forEach(function(x){ if(x.u===me.id) mine=x; else others.push(x); });
+  mine=mine||{r:0,v:'',c:'',ts:0};
+  var k=esc(key), h='<div class="fbbox"><div class="row" style="justify-content:space-between"><b>Mon avis'+(me.name?' · '+esc(me.name):'')+'</b>'
+    +(me.name?'':'<span class="small warn">Choisis ton nom dans « Équipe » pour signer ton avis.</span>')+'<span class="small muted">'+(mine.ts?'enregistré '+esc(fmtDate(mine.ts)):'pas encore d’avis de ta part')+'</span></div>';
+  h+='<div class="row" style="margin:6px 0"><span class="fbstars" role="group" aria-label="Ma note">'
+    +[1,2,3,4,5].map(function(n){ return '<button type="button" class="fbstar'+(n<=mine.r?' on':'')+'" data-a="fbrate" data-k="'+k+'" data-v="'+n+'" aria-label="'+n+' étoile'+(n>1?'s':'')+'" aria-pressed="'+(n<=mine.r)+'">★</button>'; }).join('')+'</span>'
+    +VERDICTS.map(function(v){ return '<span class="fbv'+(mine.v===v[0]?' on':'')+'" data-a="fbverd" data-k="'+k+'" data-v="'+v[0]+'" role="button" tabindex="0" aria-pressed="'+(mine.v===v[0])+'" style="--c:'+v[2]+';--k:'+v[3]+'">'+esc(v[1])+'</span>'; }).join('')+'</div>';
+  h+='<textarea rows="3" data-fbc="1" data-k="'+k+'" placeholder="Mon commentaire sur cette version (ce qui est bon, ce qui manque, ce que je changerais…)">'+esc(mine.c||'')+'</textarea>';
+  h+='<h3 style="margin:12px 0 6px">Avis de l’équipe ('+others.length+')</h3>';
+  if(!others.length) h+='<div class="muted small">Aucun avis des autres pour l’instant.</div>';
+  others.forEach(function(x){
+    var v=vInfo(x.v);
+    h+='<div class="fbrow"><div class="row"><b>'+esc(teamName(x.u))+'</b>'+(x.r?fbStarsHTML(x.r):'')+(v?'<span class="tag" style="background:'+v[2]+';color:'+v[3]+'">'+esc(v[1])+'</span>':'')+'<span class="small muted">'+esc(fmtDate(x.ts))+'</span></div>'
+      +(x.c?'<div class="fbtxt">'+esc(x.c)+'</div>':'')+'</div>';
+  });
+  var pend=[]; Object.keys(TEAM.users).forEach(function(u){ if(u!==me.id&&!list.some(function(x){ return x.u===u; })&&!TEAM.alias[u]) pend.push(teamName(u)); });
+  if(TEAM.on&&pend.length) h+='<div class="small muted" style="margin-top:6px">En attente d’avis : '+esc(pend.join(', '))+'</div>';
+  return h+'</div>';
+}
+function mixCurSet(p){
+  var sets=audSets(p.id).filter(function(s){ return s.mix||stemRoles(s).length; }); if(!sets.length) return null;
+  var key=(MX.key!==null&&MX.pid===p.id)?MX.key:mixDefaultKey(p);
+  return sets.filter(function(s){ return s.key===key; })[0]||sets[0];
+}
+function fbCardInner(p){
+  var cur=mixCurSet(p); if(!cur) return '';
+  return '<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Mon avis et celui de l’équipe · '+esc(setLabel(p,cur))+'</h2>'+fbBadgeHTML(p,cur.key)+'</div>'
+    +'<div class="small muted" style="margin-bottom:6px">Écoute le mix ou isole des pistes ci-dessus, puis note et commente cette version. Chacun garde son propre avis : rien n’est écrasé. Pour un défaut à un instant précis, utilise « Annoter à la position actuelle ».</div>'+fbBlockHTML(p,cur.key);
+}
+function refreshFb(){
+  var el=document.querySelector('#fbcard'), p=curProj(); if(!el||!p) return;
+  var ae=document.activeElement; if(ae&&el.contains(ae)&&ae.tagName==='TEXTAREA') return;
+  var f=fbCardInner(p); el.innerHTML=f; el.hidden=!f;
+}
+function fbRefresh(){ if(S.tab==='mixer') refreshFb(); else render(); }
+
+/* ---------- Lyrics ---------- */
+function lyOf(p){ var L=p.data.lyrics; if(!L||typeof L!=='object'||Array.isArray(L)) L=p.data.lyrics={text:'',h:[]}; if(typeof L.text!=='string') L.text=''; if(!Array.isArray(L.h)) L.h=[]; return L; }
+function lyCountTxt(t){ t=String(t||''); var lines=t.split('\n').filter(function(x){ return x.trim(); }).length, words=(t.match(/\S+/g)||[]).length; return lines+' ligne'+(lines>1?'s':'')+' · '+words+' mot'+(words>1?'s':''); }
+function lyBase(p){ var L=lyOf(p); if(!UI.ly.base||UI.ly.base.pid!==p.id) UI.ly.base={pid:p.id,text:L.text,by:L.by||'',ts:L.ts||0}; return UI.ly.base; }
+function lyInput(p,txt){ var L=lyOf(p); lyBase(p); L.text=txt; L.by=TEAM.user.id; L.ts=Date.now(); var c=document.querySelector('#ly_count'); if(c) c.textContent=lyCountTxt(txt); p.mod=Date.now(); save(); }
+function lyCommit(p){
+  var L=lyOf(p), b=lyBase(p); if(L.text===b.text){ UI.ly.base=null; return; }
+  var me=TEAM.user.id, last=L.h[0];
+  var mineRecent=(b.by===me&&Date.now()-b.ts<600000);
+  if(b.text.trim()&&!mineRecent&&!(last&&last.text===b.text)) L.h.unshift({text:b.text,by:b.by||'',ts:b.ts||0});
+  L.h=L.h.slice(0,6); UI.ly.base=null; save();
+}
+function lyRestore(p,i){
+  var L=lyOf(p), e=L.h[i]; if(!e) return;
+  if(L.text.trim()) L.h.unshift({text:L.text,by:L.by||'',ts:L.ts||0});
+  L.text=e.text; L.by=TEAM.user.id; L.ts=Date.now();
+  L.h.splice(i+1,1); L.h=L.h.slice(0,6); UI.ly.base=null; p.mod=Date.now(); save();
+}
+function vLyrics(){
+  var p=curProj(), L=lyOf(p);
+  var h='<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Lyrics · '+esc(trackLabel(p))+'</h2><div class="row"><span id="ly_count" class="small muted">'+esc(lyCountTxt(L.text))+'</span><button class="sm" data-a="lycopy">Copier</button></div></div>';
+  h+='<textarea id="ly_text" class="lyr" data-ly="1" rows="22" spellcheck="false" placeholder="Colle ici les paroles du morceau (texte brut). Elles sont enregistrées automatiquement et partagées avec l’équipe.">'+esc(L.text)+'</textarea>';
+  h+='<div class="small muted" style="margin-top:6px">'+(L.by&&L.ts?'Dernière modification : <b>'+esc(teamName(L.by))+'</b> · '+esc(fmtDate(L.ts)):'Aucune parole enregistrée.')+'</div></div>';
+  if(L.h.length){
+    h+='<div class="card"><h2>Versions précédentes</h2><div class="small muted" style="margin-bottom:6px">Garde-fou si deux personnes modifient les paroles : les dernières versions remplacées restent récupérables.</div>';
+    L.h.forEach(function(e,i){ h+='<div class="fbrow"><div class="row"><b>'+esc(teamName(e.by)||'—')+'</b><span class="small muted">'+esc(e.ts?fmtDate(e.ts):'')+' · '+esc(lyCountTxt(e.text))+'</span><span class="grow"></span><button class="sm" data-a="lyrestore" data-i="'+i+'">Restaurer</button></div><div class="fbtxt lyprev">'+esc(e.text.slice(0,300))+(e.text.length>300?'…':'')+'</div></div>'; });
+    h+='</div>';
+  }
+  return h;
+}
+
+/* ---------- vue d’ensemble : journal et notes de section ---------- */
+function ovJournalHTML(p){
+  var js=(p.data.journal||[]), n=js.length;
+  var h='<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Journal</h2><button class="sm" data-a="tab" data-v="journal">Ouvrir le journal ('+n+')</button></div>';
+  h+='<div class="row" style="margin-bottom:8px"><select id="jtag" aria-label="Type de note">'+JTAGS.map(function(t){ return opt(t,t,false); }).join('')+'</select><input id="jtext" style="flex:1 1 160px" placeholder="Note rapide…" aria-label="Note rapide"><button class="primary sm" data-a="addj">Ajouter</button></div>';
+  if(!n) return h+'<div class="muted small">Le journal est vide.</div>';
+  js.slice(0,6).forEach(function(j){ h+='<div class="jr"><div><span class="tag">'+esc(j.tag)+'</span> <span class="muted small">'+esc(j.date)+(j.by?' · '+esc(teamName(j.by)):'')+'</span></div><div class="jtxt">'+esc(j.text)+'</div></div>'; });
+  if(n>6) h+='<div class="small muted" style="margin-top:4px">… et '+(n-6)+' autre'+(n-6>1?'s':'')+' note'+(n-6>1?'s':'')+'.</div>';
+  return h;
+}
+function ovSecNotesHTML(p){
+  var lay=layout(), items=[];
+  lay.forEach(function(L){
+    var s=L.s, hits=(s.hits||[]).filter(function(x){ return String(x.label||'').trim(); }), note=String(s.notes||'').trim();
+    if(!note&&!hits.length) return;
+    var h='<div class="secnote" style="border-left-color:'+(SECTION_TYPES[s.type]||'#6b7390')+'"><div class="row"><b>'+esc(s.name)+'</b><span class="small muted">m. '+(L.bar0+1)+'–'+(L.bar0+L.bars)+' · '+esc(fmtT1(L.sec0))+'</span></div>';
+    if(note) h+='<div class="jtxt">'+esc(note)+'</div>';
+    hits.forEach(function(x){ h+='<div class="small muted">⏱ m. '+esc(x.bar)+' temps '+esc(x.beat)+' · '+esc(String(x.label).trim())+'</div>'; });
+    items.push(h+'</div>');
+  });
+  var h='<h3 style="margin:14px 0 6px">Notes par section</h3>';
+  if(!items.length) return h+'<div class="small muted">Aucune note de section : le champ « Notes » de chaque section (onglet Structure) et les repères de synchro apparaissent ici.</div>';
+  return h+items.join('');
+}
+
+/* ---------- identifiants, nettoyage des anciens postes, sauvegardes, récupération ---------- */
+function teamHeal(res){
+  var local=sharedRegs(W), n=0;
+  Object.keys(local).forEach(function(k){
+    if(res.m[k]) return; var o=TEAM.mt[k]; if(!o) return;
+    if(TEAM.lastPub[k]!==ch(local[k])) return;                 /* modification locale non publiée : gérée ailleurs */
+    TEAM.myRegs[k]={t:o.t,v:clone(local[k]),o:o.u}; n++;      /* date et auteur d’origine conservés : on ne peut pas écraser un avis plus récent */
+    if(o.u!==TEAM.user.id&&!TEAM.myNames[o.u]){ var uu=TEAM.users[o.u]; if(uu&&uu.name) TEAM.myNames[o.u]=uu.name; else if(TEAM.names[o.u]) TEAM.myNames[o.u]=TEAM.names[o.u]; }
+  });
+  if(n){ TEAM.dirtyV++; TEAM.healed+=n; }
+  return n;
+}
+function teamTrackMt(res){
+  var chg=false;
+  Object.keys(res.m).forEach(function(k){ var o=TEAM.mt[k], w=res.m[k]; if(!o||o.t!==w.t||o.u!==w.u){ TEAM.mt[k]={t:w.t,u:w.u}; chg=true; } });
+  if(chg){ try{ localStorage.setItem('berceau-mt:'+TEAM.rootId,JSON.stringify(TEAM.mt)); }catch(e){} }
+}
+async function teamTakeId(uid){
+  var u=TEAM.users[uid]; if(!u||uid===TEAM.user.id) return;
+  if(!confirm('Reprendre l’identifiant de « '+(u.name||'?')+' » ('+uid+') sur ce poste ?\n\nTes modifications futures seront signées avec cet identifiant (utile si tu travailles sur plusieurs ordinateurs). Ton ancien identifiant ('+TEAM.user.id+') reste dans la liste jusqu’à ce que tu le retires.')) return;
+  TEAM.user={id:uid,name:u.name||TEAM.user.name}; teamSaveUser(); TEAM.dirtyV++;
+  UI.msg='Identifiant repris : ce poste écrit maintenant dans journal_'+uid+'.json.';
+  await teamCycle('id'); render();
+}
+async function teamRemoveUser(uid){
+  if(!TEAM.on||uid===TEAM.user.id) return;
+  var names=Object.keys(TEAM.docs).filter(function(n){ return TEAM.docs[n].user.id===uid; }), u=TEAM.users[uid]||{};
+  if(!names.length){ UI.msg='Aucun journal trouvé pour cet identifiant.'; render(); return; }
+  if(!confirm('Retirer « '+(u.name||'?')+' » ('+uid+') ?\n\nSes entrées sont d’abord reprises dans TON journal (rien n’est perdu), puis ses fichiers journal et présence sont supprimés du dossier. Ses avis et ses annotations restent attribués à « '+(TEAM.user.name||'moi')+' ».\n\nÀ n’utiliser que pour un ancien poste à toi.')) return;
+  names.forEach(function(n){
+    var d=TEAM.docs[n]; Object.keys(d.regs).forEach(function(k){ var r=d.regs[k]; if(r&&typeof r.t==='number'&&(!TEAM.myRegs[k]||r.t>TEAM.myRegs[k].t)) TEAM.myRegs[k]={t:r.t,v:r.v===undefined?null:r.v,o:r.o||uid}; });
+    if(d.d) Object.keys(d.d).forEach(function(k){ if(TEAM.myDur[k]===undefined) TEAM.myDur[k]=d.d[k]; });
+  });
+  TEAM.myAlias[uid]={to:TEAM.user.id,name:u.name||''}; TEAM.alias[uid]=TEAM.myAlias[uid]; TEAM.dirtyV++;
+  try{
+    await teamFlush();                                       /* d’abord écrire le mien… */
+    for(var i=0;i<names.length;i++){ try{ await TEAM.io.remove(names[i]); }catch(e){} delete TEAM.docs[names[i]]; delete TEAM.files[names[i]]; }
+    var pf='presence_'+uid+'.json'; try{ await TEAM.io.remove(pf); }catch(e){} delete TEAM.presence[pf]; delete TEAM.presFiles[pf];
+    UI.msg='« '+(u.name||uid)+' » retiré : ses entrées sont dans ton journal.';
+  }catch(e){ TEAM.err='Nettoyage impossible : '+(e&&e.message||e); }
+  await teamCycle('remove'); render();
+}
+function pad2(n){ return (n<10?'0':'')+n; }
+async function teamBackupMaybe(){
+  if(!TEAM.on||!TEAM.io||!W.projects.length) return;
+  var key='berceau-lastbackup:'+TEAM.rootId, last=0; try{ last=+localStorage.getItem(key)||0; }catch(e){}
+  if(Date.now()-last<20*3600*1000) return;
+  var d=new Date(), name='backup_'+d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'_'+TEAM.user.id+'.json';
+  try{
+    await TEAM.io.write(name,exportWS()); try{ localStorage.setItem(key,String(Date.now())); }catch(e){}
+    var mine=TEAM.backups.filter(function(b){ return b.name.slice(-(TEAM.user.id.length+6))==='_'+TEAM.user.id+'.json'&&b.name!==name; }).sort(function(a,b){ return b.mtime-a.mtime; });
+    for(var i=9;i<mine.length;i++){ try{ await TEAM.io.remove(mine[i].name); }catch(e){} }   /* on garde les 10 plus récentes de ce poste */
+    TEAM.lastBackupErr='';
+  }catch(e){ TEAM.lastBackupErr=String(e&&e.message||e); }
+}
+async function teamRestoreBackup(name){
+  if(!TEAM.on) return;
+  try{ importWorkspaceFlow(await TEAM.io.read(name)); }catch(e){ alert('Sauvegarde illisible : '+(e&&e.message||e)); }
+}
+function restoreFromJournal(d){
+  var m={}, n=0;
+  Object.keys(d.regs).forEach(function(k){ var r=d.regs[k]; if(r&&typeof r.t==='number'){ m[k]={t:r.t,u:r.o||d.user.id,v:r.v===undefined?null:r.v}; if(r.v!=null) n++; } });
+  if(!confirm('Restaurer l’espace à partir du journal de « '+(d.user.name||'?')+' » (identifiant '+d.user.id+') ?\n\n'+n+' entrées, écrit le '+fmtDate(d.saved||0)+'.\nTon espace local sera remplacé'+(TEAM.on?' puis republié pour toute l’équipe.':'.'))) return false;
+  stopAll(); mixDestroy(); stopAudio();
+  teamClearLocalShared(); TEAM.merged=m; teamApplyKeys(Object.keys(m).filter(function(k){ return m[k].v!=null; }));
+  TEAM.lastPub={}; TEAM.mass=null; TEAM.massKeys={}; TEAM.allowMass=false; if(TEAM.on){ TEAM.dirtyV++; teamKick(); }
+  UI.msg='Espace restauré depuis le journal de « '+(d.user.name||d.user.id)+' » : '+W.projects.length+' morceaux.'; save(true); render(); return true;
+}
+function importWorkspaceFlow(txt){
+  var o; try{ o=JSON.parse(txt); }catch(e){ throw new Error('fichier JSON illisible'); }
+  if(o&&o.kind==='berceau-journal'&&o.regs&&o.user){ restoreFromJournal(o); return; }
+  var w=importWS(txt);
+  if(!confirm('Remplacer tout l’espace de travail (plan, '+w.projects.length+' morceaux, classements) par ce fichier ?'+(TEAM.on?'\n\nL’espace partagé sera mis à jour pour toute l’équipe.':''))) return;
+  stopAll(); mixDestroy(); stopAudio(); var _pw=W; W=w; teamAfterReplace(_pw); S=newTrackData('x'); AUD.rev++;
+  UI.msg='Espace de travail importé : '+W.projects.length+' morceaux.'; save(true); render();
+}
+
+/* ---------- événements ---------- */
+function t5ClickHandler(a,el){
+  var p=curProj();
+  if(a==='fbrate'&&p){ var mine=fbOf(p,el.dataset.k)[TEAM.user.id], n=+el.dataset.v; fbSet(p,el.dataset.k,{r:(mine&&(mine.r|0)===n)?0:n}); fbRefresh(); return true; }
+  if(a==='fbverd'&&p){ var m2=fbOf(p,el.dataset.k)[TEAM.user.id]; fbSet(p,el.dataset.k,{v:(m2&&m2.v===el.dataset.v)?'':el.dataset.v}); fbRefresh(); return true; }
+  if(a==='lycopy'&&p){ var t=lyOf(p).text; try{ navigator.clipboard.writeText(t); UI.msg='Paroles copiées.'; }catch(e){ UI.msg='Copie impossible : sélectionne le texte et copie-le.'; } render(); return true; }
+  if(a==='lyrestore'&&p){ lyRestore(p,+el.dataset.i); render(); return true; }
+  if(a==='teamtakeid'){ teamTakeId(el.dataset.uid); return true; }
+  if(a==='teamremoveuser'){ teamRemoveUser(el.dataset.uid); return true; }
+  if(a==='teamrestorebackup'){ teamRestoreBackup(el.dataset.name); return true; }
+  if(a==='teamreload'){ if(confirm('Recharger tout l’espace depuis le dossier partagé ?\n\nTon espace local est remplacé par ce que contiennent les journaux de l’équipe.')){ teamAdoptRemote(); } return true; }
+  if(a==='teamcopyid'){ try{ navigator.clipboard.writeText(TEAM.user.id); UI.msg='Identifiant copié : '+TEAM.user.id; }catch(e){ UI.msg='Identifiant : '+TEAM.user.id; } render(); return true; }
+  return false;
+}
+function t5InputHandler(el){
+  var p=curProj();
+  if(el.dataset.fbc!==undefined){ if(p) fbSet(p,el.dataset.k,{c:el.value}); return true; }
+  if(el.dataset.ly!==undefined){ if(p) lyInput(p,el.value); return true; }
+  return false;
+}
+function t5ChangeHandler(el){
+  var p=curProj();
+  if(el.dataset.ly!==undefined){ if(p) lyCommit(p); return true; }
+  if(el.dataset.alias!==undefined){ if(p){ setAliases(p,el.value); scheduleRender(); } return true; }
+  return false;
+}
 
 /* ============================== SYNCHRO REAPER (dossier partagé + script Lua) ============================== */
 var SYNC_IN='reaper_to_studio.json', SYNC_OUT='studio_to_reaper.json';
@@ -3462,6 +3784,7 @@ function setVF(i,field,val){
 }
 function onInput(e){
   var el=e.target; if(!el.dataset) return;
+  if(t5InputHandler(el)) return;
   if(el.dataset.mxvol!==undefined){
     var s=MX.strips[+el.dataset.mxvol];
     if(s){ s.vol=el.value/100; mixApply(); var l=document.querySelector('[data-mxdb="'+el.dataset.mxvol+'"]'); if(l) l.textContent=(s.vol>0?(20*Math.log(s.vol)/Math.LN10).toFixed(1):'−∞')+' dB'; }
@@ -3486,6 +3809,7 @@ function onChange(e){
   var el=e.target; if(!el.dataset) return;
   var a=el.dataset.a;
   if(fileChangeHandler(el)) return;
+    if(t5ChangeHandler(el)) return;
     if(teamChangeHandler(el)) return;
   if(a==='fmerge'){ var mp=curProj(); if(mp&&el.value){ var nm2=mergeSetInto(mp,el.dataset.key,el.value); UI.msg=nm2+' fichier(s) rattaché(s) à la version « '+verLabelForKey(mp,el.value)+' ».'; afterFileChange(); } return; }
   if(a==='syncauto'){ var sp0=curProj(); if(sp0){ psync(sp0).auto=el.checked; if(el.checked){ SYNC.editN=0; } save(true); syncPoll(); } render(); return; }
@@ -3531,7 +3855,7 @@ function onClick(e){
   var re=true, p=curProj(), park=curPark();
   var rk=recClickHandler(a,el); if(rk){ if(rk!=='cancel'){ save(true); render(); } return; }
   if(fileClickHandler(a,el)) return;
-    if(teamClickHandler(a,el)) return;
+    if(teamClickHandler(a,el)||t5ClickHandler(a,el)) return;
   switch(a){
     /* --- navigation, parcours, plan --- */
     case 'gofiles': goView('files'); if(v==='unc'){ UI.f.only='unc'; UI.f.limit=100; } break;
@@ -3708,10 +4032,7 @@ mkFile('fileIn','.json,application/json',function(txt){
 },true);
 mkFile('midiIn','.mid,.midi,audio/midi',function(buf,name){ handleMidiBuffer(buf,name); },false);
 mkFile('csvIn','.csv,.txt,text/csv',function(txt){ handleCSVText(txt); },true);
-mkFile('wsIn','.json,application/json',function(txt){
-  var w=importWS(txt); if(!confirm('Remplacer tout l’espace de travail (plan, '+w.projects.length+' morceaux, classements) par ce fichier ?'+(TEAM.on?'\n\nL’espace partagé sera mis à jour pour toute l’équipe.':''))) return;
-  stopAll(); mixDestroy(); stopAudio(); var _pw=W; W=w; teamAfterReplace(_pw); S=newTrackData('x'); AUD.rev++; UI.msg='Espace de travail importé : '+W.projects.length+' morceaux.'; save(true); render();
-},true);
+mkFile('wsIn','.json,application/json',function(txt){ importWorkspaceFlow(txt); },true);
 var adi=document.createElement('input'); adi.type='file'; adi.id='audDirIn'; adi.multiple=true; adi.setAttribute('webkitdirectory',''); adi.style.display='none'; document.body.appendChild(adi);
 adi.addEventListener('change',function(){ var n=audAddSession(adi.files,{dir:true,replaceDir:true,slot:UI.pendingSlot||'any'}); adi.value=''; UI.msg=n?n+' fichier(s) audio chargé(s) pour cette session.':'Aucun fichier audio dans ce dossier.'; save(true); render(); });
 var afi=document.createElement('input'); afi.type='file'; afi.id='audFilesIn'; afi.multiple=true; afi.accept='audio/*,.wav,.mp3,.flac,.ogg,.m4a,.aac,.aif,.aiff'; afi.style.display='none'; document.body.appendChild(afi);
@@ -3727,7 +4048,7 @@ render();
 wirePlayer(); wireDrop(); audInit(); syncInit(); setInterval(syncPoll,2000); window.addEventListener('focus',syncPoll); teamInit();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){ try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){} }
 window.addEventListener('focus',audFocus); document.addEventListener('visibilitychange',function(){ if(!document.hidden) audFocus(); });
-window.__alb={save:save,teamNoteDur:teamNoteDur,fileDur:fileDur,teamReadDocs:teamReadDocs,TEAM:TEAM,teamAttachIO:teamAttachIO,teamCycle:teamCycle,teamStart:teamStart,teamDisconnect:teamDisconnect,teamSetName:teamSetName,sharedRegs:sharedRegs,canon:canon,teamDescribe:teamDescribe,audOrphans:audOrphans,audRepairOrphans:audRepairOrphans,vTeamInner:vTeamInner,audMeasure:audMeasure,teamFindRoot:teamFindRoot,FsIO:FsIO,teamAdoptRemote:teamAdoptRemote,regInfo:regInfo,teamPublishDiff:teamPublishDiff,rk:rk,curProj:curProj,AUD:AUD,UI:UI,get W(){return W;},get S(){return S;},render:render,audInfoAll:audInfoAll,audSets:audSets,audAll:audAll,audStats:audStats,setFileOv:setFileOv,setHidden:setHidden,filesFiltered:filesFiltered,recGet:recGet,recToTSV:recToTSV,recImportTSV:recImportTSV,parseRecCell:parseRecCell,recSeedAll:recSeedAll,relayoutShip:relayoutShip,pathTracks:pathTracks,forkGeom:forkGeom,mapView:mapView,refSet:refSet,audPick:audPick,audScan:audScan,audInit:audInit,applyVersionChoice:applyVersionChoice,mergeSetInto:mergeSetInto,roleSelOptions:roleSelOptions,vFilesInner:vFilesInner,vMatrix:vMatrix,seedRecOnce:seedRecOnce,goView:goView,SYNC:SYNC,studioSpans:studioSpans,sameSpans:sameSpans,syncDecide:syncDecide,syncPoll:syncPoll,syncPush:syncPush,syncPull:syncPull,syncNow:syncNow,buildPushDoc:buildPushDoc,applyReaperState:applyReaperState,psync:psync,syncCardHTML:syncCardHTML,syncChipHTML:syncChipHTML,get S(){return S;},get W(){return W;},UI:UI,AUD:AUD,MX:MX,render:render,onClick:onClick,onChange:onChange,layout:layout,buildMIDI:buildMIDI,parseMIDI:parseMIDI,reaperCSV:reaperCSV,
+window.__alb={teamRestoreBackup:teamRestoreBackup,fbBlockHTML:fbBlockHTML,fbSet:fbSet,fbList:fbList,fbSummary:fbSummary,fbOf:fbOf,lyOf:lyOf,lyInput:lyInput,lyCommit:lyCommit,teamTakeId:teamTakeId,teamRemoveUser:teamRemoveUser,teamHeal:teamHeal,importWorkspaceFlow:importWorkspaceFlow,restoreFromJournal:restoreFromJournal,setAliases:setAliases,aliasesOf:aliasesOf,vOverview:vOverview,vLyrics:vLyrics,RTAGS:RTAGS,teamBackupMaybe:teamBackupMaybe,teamName:teamName,save:save,teamNoteDur:teamNoteDur,fileDur:fileDur,teamReadDocs:teamReadDocs,TEAM:TEAM,teamAttachIO:teamAttachIO,teamCycle:teamCycle,teamStart:teamStart,teamDisconnect:teamDisconnect,teamSetName:teamSetName,sharedRegs:sharedRegs,canon:canon,teamDescribe:teamDescribe,audOrphans:audOrphans,audRepairOrphans:audRepairOrphans,vTeamInner:vTeamInner,audMeasure:audMeasure,teamFindRoot:teamFindRoot,FsIO:FsIO,teamAdoptRemote:teamAdoptRemote,regInfo:regInfo,teamPublishDiff:teamPublishDiff,rk:rk,curProj:curProj,AUD:AUD,UI:UI,get W(){return W;},get S(){return S;},render:render,audInfoAll:audInfoAll,audSets:audSets,audAll:audAll,audStats:audStats,setFileOv:setFileOv,setHidden:setHidden,filesFiltered:filesFiltered,recGet:recGet,recToTSV:recToTSV,recImportTSV:recImportTSV,parseRecCell:parseRecCell,recSeedAll:recSeedAll,relayoutShip:relayoutShip,pathTracks:pathTracks,forkGeom:forkGeom,mapView:mapView,refSet:refSet,audPick:audPick,audScan:audScan,audInit:audInit,applyVersionChoice:applyVersionChoice,mergeSetInto:mergeSetInto,roleSelOptions:roleSelOptions,vFilesInner:vFilesInner,vMatrix:vMatrix,seedRecOnce:seedRecOnce,goView:goView,SYNC:SYNC,studioSpans:studioSpans,sameSpans:sameSpans,syncDecide:syncDecide,syncPoll:syncPoll,syncPush:syncPush,syncPull:syncPull,syncNow:syncNow,buildPushDoc:buildPushDoc,applyReaperState:applyReaperState,psync:psync,syncCardHTML:syncCardHTML,syncChipHTML:syncChipHTML,get S(){return S;},get W(){return W;},UI:UI,AUD:AUD,MX:MX,render:render,onClick:onClick,onChange:onChange,layout:layout,buildMIDI:buildMIDI,parseMIDI:parseMIDI,reaperCSV:reaperCSV,
   parseRegionCSV:parseRegionCSV,spansFromRegions:spansFromRegions,structureFromMidi:structureFromMidi,exportWS:exportWS,importWS:importWS,audInfoAll:audInfoAll,audSets:audSets,refSet:refSet,
   problems:problems,parseName:parseName,matchTrack:matchTrack,berceauWorkspace:berceauWorkspace,projById:projById,sortedTracks:sortedTracks,mapSVG:mapSVG,openProject:openProject,
   goPark:goPark,audScan:audScan,audAddSession:audAddSession,audPlay:audPlay,mixLoad:mixLoad,mixEnsure:mixEnsure,mixApply:mixApply,vget:vget,setLabel:setLabel,setKind:setKind,normKey:normKey,
